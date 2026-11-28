@@ -35,6 +35,7 @@ d:\MyGeoSim\
 │   └── index.html    # Seluruh UI (Leaflet, panel, SSE client) — file besar
 ├── test_device.py    # Test runner: fake lockdown + fake DVT devices
 ├── requirements.txt  # flask, flask-cors, pymobiledevice3, requests
+├── vercel.json       # Konfigurasi deploy Vercel (serverless)
 ├── README.md         # Dokumentasi user-facing lengkap
 ├── logs/             # mygeosim-audit.jsonl (audit trail) — jangan dibaca
 ├── uploads/          # GPX yang diupload user — jangan dibaca tanpa diminta
@@ -53,7 +54,7 @@ d:\MyGeoSim\
 | 54–91 | `unavailable_response`, `error_response`, `requested_udid`, `describe` | Helper error & parsing UDID |
 | 91 | `_restore_real_gps` | Kembalikan GPS asli setelah simulasi selesai |
 | 91 | `_downsample(points, limit)` | Kurangi jumlah titik rute untuk transport |
-| 105 | `GET /` | Serve `templates/index.html` |
+| 105 | `GET /` | Serve `templates/index.html` (pass `device_available` ke template) |
 | 114 | `GET /api/devices` | Daftar iPhone terhubung |
 | 128 | `POST /api/check-device` | Cek pairing / developer mode / tunnel |
 | 188 | `POST /api/set-location` | Set satu koordinat |
@@ -119,6 +120,23 @@ taskkill /PID <PID> /F
 ```
 
 Tidak ada linter/formatter yang dikonfigurasi di repo. Jangan tambahkan kecuali diminta.
+
+## 4b. Deploy & Batasan Platform
+
+- **Vercel**: `https://mygeosim.vercel.app` — project `mygeosim` (team
+  `rio-damaniks-projects`). Deploy via `vercel deploy --prod --yes`.
+- **GitHub**: `https://github.com/rio-damanik/MyGeoSim` (public, branch `main`).
+- **Batasan penting**: device control butuh USB lokal. Di Vercel,
+  `pymobiledevice3` tidak terinstall (`requirements.txt` memakai marker
+  `sys_platform != "linux"` karena dependensi native-nya tanpa wheel Linux),
+  jadi `PYMOBILEDEVICE_AVAILABLE = False` dan semua route device mengembalikan
+  `unavailable_response()`. Peta, pencarian, dan route planning tetap berfungsi.
+- **Env var** (`vercel.json` → `env`):
+  - `MYGEOSIM_SSE_MAX_SECONDS=45` — membatasi stream SSE agar tidak menahan
+    instance function sampai timeout; browser reconnect otomatis via EventSource.
+  - `MYGEOSIM_CORS_ORIGINS` — daftar origin yang boleh memanggil API.
+- Banner "Device control is unavailable here" di `templates/index.html`
+  hanya dirender saat `device_available` false.
 
 ## 5. Aturan Kerja untuk Claude Code (WAJIB DIBACA)
 

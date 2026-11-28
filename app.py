@@ -113,7 +113,7 @@ def _downsample(points: list[tuple[float, float]], limit: int) -> list[list[floa
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    return render_template("index.html", device_available=PYMOBILEDEVICE_AVAILABLE)
 
 
 # ---------------------------------------------------------------------------

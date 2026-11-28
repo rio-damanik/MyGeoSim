@@ -111,6 +111,24 @@
 <body class="bg-surface-950 text-surface-50 min-h-screen">
     <div id="map"></div>
 
+    <!-- Shown when the server has no USB device transport, e.g. the cloud build.
+         Map, search and route planning still work; only sending points to a
+         real iPhone needs the app running on the machine the phone is plugged into. -->
+    {% if not device_available %}
+    <div id="cloudNotice" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 glass-panel rounded-2xl px-4 py-3 w-80 max-w-[90vw]">
+        <div class="flex items-start gap-3">
+            <i data-lucide="info" class="w-5 h-5 text-primary-400 mt-0.5 shrink-0"></i>
+            <div class="text-xs flex-1">
+                <p class="font-semibold text-surface-100 mb-1">Device control is unavailable here</p>
+                <p class="text-surface-400">This server has no USB connection to an iPhone. The map, search and route planning work, but sending locations to a phone requires running MyGeoSim locally with the device plugged in.</p>
+            </div>
+            <button id="cloudNoticeClose" class="p-1 rounded-lg hover:bg-white/10 transition-colors shrink-0" title="Dismiss">
+                <i data-lucide="x" class="w-4 h-4 text-surface-400"></i>
+            </button>
+        </div>
+    </div>
+    {% endif %}
+
     <!-- Status Bar Top Right -->
     <div id="statusBar" class="fixed top-4 right-4 z-40 glass-panel rounded-2xl p-3 w-72 max-w-xs animate-slideIn">
         <div class="flex items-center justify-between mb-3">
@@ -1504,6 +1522,12 @@
             lucide.createIcons();
             refreshDevices();
             connectEvents();
+
+            const notice = document.getElementById('cloudNotice');
+            const noticeClose = document.getElementById('cloudNoticeClose');
+            if (notice && noticeClose) {
+                noticeClose.addEventListener('click', () => notice.remove());
+            }
         });
     </script>
 </body>
