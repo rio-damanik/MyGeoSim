@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "flask",
+  "env": {
+    "MYGEOSIM_SSE_MAX_SECONDS": "45",
+    "MYGEOSIM_CORS_ORIGINS": "https://mygeosim.vercel.app,https://*.vercel.app"
+  },
+  "functions": {
+    "app.py": {
+      "maxDuration": 60,
+      "includeFiles": "templates/**",
+      "excludeFiles": "{.venv/**,.code-review-graph/**,.claude/**,__pycache__/**,logs/**,uploads/**,test_device.py,.claudeignore,README.md,.git/**}"
+    }
+  }
+}

@@ -1,4 +1,10 @@
 flask>=3.0,<4
 flask-cors>=4.0,<7
-pymobiledevice3>=11.66,<12
 requests>=2.31,<3
+
+# The device transport needs libimobiledevice's usbmuxd, which only exists on
+# the machine the iPhone is plugged into. Its native dependencies have no
+# Linux wheels, so a serverless build of this app cannot use it anyway --
+# excluding it there keeps the cloud build compiling nothing from source.
+# On Linux hosts that do need it: pip install pymobiledevice3
+pymobiledevice3>=11.66,<12; sys_platform != "linux"

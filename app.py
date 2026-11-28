@@ -44,7 +44,16 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 log = logging.getLogger("mygeosim")
 
 app = Flask(__name__)
-CORS(app)
+
+# On a public deployment an open CORS policy lets any site drive the API.
+# Locally the default stays permissive so the app keeps working as before.
+_cors_origins = os.environ.get("MYGEOSIM_CORS_ORIGINS", "").strip()
+CORS(app, origins=[o.strip() for o in _cors_origins.split(",") if o.strip()] or "*")
+
+# Serverless platforms kill a request after a fixed wall-clock budget. An
+# unbounded SSE stream would hold the instance until that timeout, so the
+# stream closes itself and the browser's EventSource reconnects on its own.
+SSE_MAX_SECONDS = int(os.environ.get("MYGEOSIM_SSE_MAX_SECONDS", "0"))
 
 
 # ---------------------------------------------------------------------------
@@ -415,6 +424,7 @@ def events():
     @stream_with_context
     def stream():
         last = None
+        deadline = time.monotonic() + SSE_MAX_SECONDS if SSE_MAX_SECONDS else None
         while True:
             found = []
             if PYMOBILEDEVICE_AVAILABLE:
@@ -436,6 +446,8 @@ def events():
                     yield ": keep-alive\n\n"
             except Exception as e:
                 yield f"data: {json.dumps({'error': str(e)})}\n\n"
+            if deadline is not None and time.monotonic() >= deadline:
+                break
             time.sleep(1.0)
 
     return Response(
