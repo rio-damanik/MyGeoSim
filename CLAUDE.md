@@ -1,0 +1,205 @@
+# MyGeoSim — iOS GPS Location Simulator
+
+Flask web app yang mensimulasikan lokasi GPS pada iPhone asli via USB, di atas
+`pymobiledevice3`. Frontend satu halaman (Leaflet + Tailwind), backend Python
+async, live status via SSE.
+
+> **Baca file ini dulu sebelum menjelajah repo.** Repo ini kecil, tapi
+> `templates/index.html` besar (~76 KB). Jangan membacanya utuh — pakai
+> grep/offset + tool knowledge graph (lihat bagian bawah).
+
+---
+
+## 1. Tech Stack
+
+| Lapisan | Teknologi |
+|---|---|
+| Backend | Python 3.10+, Flask 3.x, flask-cors |
+| Device I/O | `pymobiledevice3` 11.66+ (lockdown transport iOS 16, DVT/RSD iOS 17+) |
+| Concurrency | asyncio loop di thread terpisah + `LoopRunner` bridge (Flask sync → async device layer) |
+| Frontend | Satu file: Leaflet.js + Tailwind CSS + Lucide icons (CDN, tanpa build step) |
+| Live update | Server-Sent Events (`/api/events`), tanpa polling |
+| Testing | Script test mandiri `test_device.py` (fake iPhone, tanpa hardware) |
+| MCP | `code-review-graph` 2.4.0 (knowledge graph AST, tree-sitter) |
+
+**Tidak ada Node/npm di runtime aplikasi.** Node hanya dipakai untuk tooling
+(Vercel CLI, MCP). Tidak ada bundler, tidak ada `package.json`.
+
+## 2. Struktur Direktori
+
+```
+d:\MyGeoSim\
+├── app.py            # Flask app: routes, SSE, job orchestration  (entry point)
+├── device.py         # Device layer: pymobiledevice3 wrapper, Job/JobRegistry
+├── templates/
+│   └── index.html    # Seluruh UI (Leaflet, panel, SSE client) — file besar
+├── test_device.py    # Test runner: fake lockdown + fake DVT devices
+├── requirements.txt  # flask, flask-cors, pymobiledevice3, requests
+├── README.md         # Dokumentasi user-facing lengkap
+├── logs/             # mygeosim-audit.jsonl (audit trail) — jangan dibaca
+├── uploads/          # GPX yang diupload user — jangan dibaca tanpa diminta
+├── .claudeignore     # Exclusion list untuk hemat token
+├── CLAUDE.md         # File ini
+├── .mcp.json         # MCP server: code-review-graph
+└── .claude/          # settings.json + skills dari code-review-graph
+```
+
+## 3. Peta Entry Point & Fungsi Utama
+
+### `app.py` — Flask routes
+| Line | Route / Fungsi | Fungsi |
+|---|---|---|
+| 46 | `app` | Objek Flask, CORS di-setup di sini |
+| 54–91 | `unavailable_response`, `error_response`, `requested_udid`, `describe` | Helper error & parsing UDID |
+| 91 | `_restore_real_gps` | Kembalikan GPS asli setelah simulasi selesai |
+| 91 | `_downsample(points, limit)` | Kurangi jumlah titik rute untuk transport |
+| 105 | `GET /` | Serve `templates/index.html` |
+| 114 | `GET /api/devices` | Daftar iPhone terhubung |
+| 128 | `POST /api/check-device` | Cek pairing / developer mode / tunnel |
+| 188 | `POST /api/set-location` | Set satu koordinat |
+| 220 | `POST /api/reset-location` | Hapus lokasi simulasi |
+| 244 | `POST /api/gpx/upload` | Simpan file GPX ke `uploads/` |
+| 280 | `POST /api/gpx/play` | Mulai job replay GPX |
+| 330 | `POST /api/route/play` | Mulai job simulasi rute |
+| 387 | `GET /api/job/<job_id>` | Status job (progress, error, cancel state) |
+| 395 | `POST /api/job/<job_id>/pause` | Pause/resume job |
+| 403 | `POST /api/job/<job_id>/cancel` | Batalkan job |
+| 413 | `GET /api/events` | **SSE stream** — push status job & device ke browser |
+| 454 | `GET /api/search-location` | Geocode via Nominatim (+ cache lokal) |
+| 501 | `__main__` | Entry: bind `MYGEOSIM_HOST` (default 127.0.0.1), `MYGEOSIM_PORT` (default 5000) |
+
+### `device.py` — Device layer
+| Line | Simbol | Fungsi |
+|---|---|---|
+| 69 | `audit()` | Tulis setiap perintah ke `logs/mygeosim-audit.jsonl` |
+| 92 | `LoopRunner` | Thread yang menjalankan asyncio loop; bridge Flask(sync) ↔ device(async) |
+| 126 | `run_async(coro)` | Jalankan coroutine di `LoopRunner` |
+| 134 | `haversine_km()` | Jarak dua titik |
+| 145 | `interpolate_great_circle()` | Interpolasi titik rute |
+| 179 | `DeviceSession` | Sesi satu device: `open/close`, `set_location`, `clear_location`, `play_gpx`, `play_route`, `check_pairing`, `check_developer_mode`, `check_transport`, `info`. Handles fallback DVT↔lockdown & reopen channel |
+| 415 | `DeviceManager` | `_devices` cache + session per UDID; `list_devices`, `session`, `invalidate`, `close_all` |
+| 472 | `Job` | Satu task replay: status (`running/paused/done/error/cancelled`), progress, `wait_if_paused()` |
+| 518 | `JobRegistry` | `start`, `_prune_locked` (bounded, `MAX_FINISHED`), `get`, `cancel`, `set_paused`, `active` |
+
+### `templates/index.html` — Frontend (besar!)
+Area penting (cari dengan grep, jangan baca utuh):
+- Map Leaflet & tile provider switcher
+- Panel device / status / pairing
+- SSE client (`EventSource` ke `/api/events`)
+- Job progress & toast handler
+- Search lokasi (Nominatim)
+- Route & GPX control
+
+### `test_device.py` — Test harness
+`FakeLockdown`, `FakeMuxDevice`, `FakeSimulateLocation`, `FakeDvtSim`,
+`FakeDvtProvider`, `FakeTunnel` → `install_fakes()` / `install_ios17_fakes()`.
+Menguji kedua transport (iOS 16 lockdown, iOS 17+ DVT) tanpa hardware.
+
+## 4. Perintah Build, Test, Lint
+
+```bash
+# Setup
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+
+# Run (buka http://127.0.0.1:5000)
+.\.venv\Scripts\python.exe app.py
+
+# Test — whole stack vs fake iPhone, tanpa hardware
+.\.venv\Scripts\python.exe test_device.py
+
+# Kill server yang masih jalan di port 5000
+netstat -ano | findstr :5000
+taskkill /PID <PID> /F
+
+# Graph MCP (mapping) — rebuild / cek status
+& "$env:USERPROFILE\.claude\mcp-venvs\code-review-graph\Scripts\code-review-graph.exe" build --repo "d:\MyGeoSim"
+& "$env:USERPROFILE\.claude\mcp-venvs\code-review-graph\Scripts\code-review-graph.exe" status --repo "d:\MyGeoSim"
+```
+
+Tidak ada linter/formatter yang dikonfigurasi di repo. Jangan tambahkan kecuali diminta.
+
+## 5. Aturan Kerja untuk Claude Code (WAJIB DIBACA)
+
+### a) Selalu baca `CLAUDE.md` ini di awal sesi
+Isi file ini adalah sumber kebenaran untuk arsitektur, entry point, dan perintah.
+**Jangan** mengulang-ulang mapping struktur dengan membaca file satu per satu.
+
+### b) Prioritaskan tool mapping/search, jangan baca file utuh
+Urutan tool yang benar:
+
+1. **MCP `code-review-graph`** (tool yang tersedia setelah restart MCP):
+   - `semantic_search_nodes_tool(include_source=True, expand_neighbors=True)` — cari fungsi/class
+   - `query_graph_tool(pattern="callers_of"|"callees_of"|"imports_of"|"tests_for")` — relasi
+   - `get_impact_radius_tool` — blast radius sebelum ubah kode
+   - `detect_changes_tool` + `get_review_context_tool` — review perubahan
+   - `get_architecture_overview_tool` — gambaran umum
+2. **Grep** (`Grep` tool) untuk mencari symbol/nama route — selalu pakai `output_mode: "content"` + `glob`.
+3. **Read dengan offset/limit** hanya untuk sepotong yang benar-benar perlu.
+
+`templates/index.html` (76 KB) **tidak boleh** di-`Read` penuh. Selalu pakai
+grep untuk menemukan lokasi, lalu `Read` dengan `offset`/`limit` sempit.
+
+### c) Hormati `.claudeignore`
+File/folder di `.claudeignore` (`node_modules/`, `.git/`, `dist/`, `build/`,
+`.next/`, `__pycache__/`, `venv/`, lockfile, binary/media, `logs/`, `uploads/`,
+`.env`) tidak perlu dibaca. Kalau memang butuh `logs/` atau `uploads/`, minta
+konfirmasi dulu.
+
+### d) Hemat request
+- Group beberapa operasi independen dalam **satu** blok tool call paralel.
+- Jangan probe file yang sama berulang; hasil grep sudah cukup untuk hampir semua
+  pertanyaan struktur.
+- Kalau jawaban sudah ada di `CLAUDE.md` + graph, jangan eksplorasi lagi.
+- Update `CLAUDE.md` (bukan chat) bila ada perubahan arsitektur atau perintah.
+
+### e) Regex/AST over grep untuk struktur
+Untuk "di mana X dipanggil" gunakan `query_graph_tool` (AST), bukan grep-grep
+berantai — hasilnya presisi dan 1 request, bukan 5.
+
+<!-- code-review-graph MCP tools -->
+## MCP Tools: code-review-graph
+
+**This project has a knowledge graph. Start with the code-review-graph
+MCP tools to narrow scope, then read the source.** The graph is cheaper than scanning files and
+gives you structural context (callers, dependents, test coverage) that file search cannot.
+
+### When to use graph tools FIRST
+
+- **Exploring code**: `semantic_search_nodes_tool(include_source=True, expand_neighbors=True)`
+- **Understanding impact**: `get_impact_radius_tool` instead of manually tracing imports
+- **Code review**: `detect_changes_tool` + `get_review_context_tool` instead of reading entire files
+- **Finding relationships**: `query_graph_tool` with callers_of/callees_of/imports_of/tests_for
+- **Architecture questions**: `get_architecture_overview_tool` + `list_communities_tool`
+
+### Verify in the source
+
+- Answer from `include_source=True, expand_neighbors=True`; read a file only if truncated.
+- Do not change code from graph output alone: for any non-trivial change,
+  read the implementation and the relevant tests before concluding.
+- Verify the exact source when touching behavior, database logic, migrations, retries, fallbacks,
+  recovery, or compatibility code.
+- When the graph and the source disagree, the source wins. The graph may be stale.
+- An empty graph result can mean "not indexed" or "not statically visible", not "does not exist".
+
+### Key Tools
+
+| Tool | Use when |
+| ------ | ---------- |
+| `detect_changes_tool` | Reviewing code changes — gives risk-scored analysis |
+| `get_review_context_tool` | Need source snippets for review — token-efficient |
+| `get_impact_radius_tool` | Understanding blast radius of a change |
+| `get_affected_flows_tool` | Finding which execution paths are impacted |
+| `query_graph_tool` | Tracing callers, callees, imports, tests, dependencies |
+| `semantic_search_nodes_tool` | Finding functions/classes by name or keyword |
+| `get_architecture_overview_tool` | Understanding high-level codebase structure |
+| `refactor_tool` | Planning renames, finding dead code |
+
+### Workflow
+
+1. The graph auto-updates on file changes (via hooks).
+2. Use `detect_changes_tool` for code review.
+3. Use `get_affected_flows_tool` to understand impact.
+4. Use `query_graph_tool` pattern="tests_for" to check coverage.
+<!-- /code-review-graph MCP tools -->

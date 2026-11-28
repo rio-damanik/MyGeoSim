@@ -1,0 +1,28 @@
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Runtime data (lokasi device = data sensitif, jangan di-commit) ---
+logs/
+uploads/
+
+# --- Secrets ---
+.env
+.env.*
+*.pem
+*.key
+
+# --- OS / editor ---
+Thumbs.db
+.DS_Store
+.idea/
+.vscode/
+
+# Added by code-review-graph
+.code-review-graph/

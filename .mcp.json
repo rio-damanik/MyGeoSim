@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "code-review-graph": {
+      "command": "C:\\Users\\Richie\\.claude\\mcp-venvs\\code-review-graph\\Scripts\\python.exe",
+      "args": ["-m", "code_review_graph", "serve", "--repo", "d:\\MyGeoSim", "--auto-watch"],
+      "cwd": "d:\\MyGeoSim",
+      "type": "stdio",
+      "env": {
+        "PYTHONIOENCODING": "utf-8",
+        "PYTHONUTF8": "1"
+      }
+    }
+  }
+}
