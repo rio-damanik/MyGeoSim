@@ -14,7 +14,7 @@ import time
 from pathlib import Path
 from typing import Any, Optional
 
-from flask import Flask, Response, jsonify, render_template, request, stream_with_context
+from flask import Flask, Response, jsonify, render_template, request, send_from_directory, stream_with_context
 
 from device import (
     IMPORT_ERROR,
@@ -107,6 +107,12 @@ async def _restore_real_gps(session) -> None:
 @app.route("/")
 def index():
     return render_template("index.html", device_available=PYMOBILEDEVICE_AVAILABLE)
+
+
+@app.route("/panduan")
+def panduan():
+    """The beginner guide, served from the app itself."""
+    return send_from_directory(Path(app.root_path) / "docs", "panduan-awam.html")
 
 
 # ---------------------------------------------------------------------------

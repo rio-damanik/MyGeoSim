@@ -17,12 +17,16 @@ see [Supported iOS versions](#supported-ios-versions).
 
 | Document | What it covers |
 |---|---|
+| [Panduan Pemula](docs/panduan-awam.html) | **Mulai dari nol** — langkah demi langkah, untuk yang belum pernah pakai aplikasi ini |
 | [Panduan iPhone](docs/panduan-iphone.html) | Step-by-step, visual guide: USB setup, Developer Mode, fake GPS |
 | [SDLC](docs/SDLC.md) | How this project is planned, designed, tested and released |
 | [CLAUDE.md](CLAUDE.md) | Architecture map and entry points for contributors |
 
-> **New here?** Open **[docs/panduan-iphone.html](docs/panduan-iphone.html)** in a
-> browser -- it walks you from plugging in the iPhone to a spoofed location.
+> **New here?** Open **[docs/panduan-awam.html](docs/panduan-awam.html)** in a
+> browser — it walks you from zero (installing Python, starting the bridge,
+> trusting the iPhone) to a spoofed location, in plain language. The
+> [illustrated guide](docs/panduan-iphone.html) covers the same ground in more
+> technical detail.
 
 ## Features
 
@@ -85,6 +89,34 @@ python app.py
 Open **http://127.0.0.1:5000**.
 
 That is the whole setup -- there is no second terminal to run.
+
+## Running it for the first time (for beginners)
+
+Never used this kind of tool before? Read
+**[docs/panduan-awam.html](docs/panduan-awam.html)** -- it is a plain-language
+walkthrough: installing Python, starting the bridge, trusting the iPhone, and
+putting the phone back to its real GPS afterwards. Here is the shortest version
+that works:
+
+1. **Install Python** from [python.org](https://www.python.org/downloads/) and
+   tick *Add python.exe to PATH* during setup.
+2. **Install Apple Devices** (Windows) or `libimobiledevice` (Mac/Linux) so the
+   computer can see the iPhone.
+3. **Open a terminal** in the project folder and run these three commands:
+
+   ```powershell
+   pip install -r requirements-bridge.txt
+   python bridge.py
+   ```
+
+4. **Plug the iPhone in**, unlock it, tap *Trust*, and turn on
+   *Settings -> Privacy & Security -> Developer Mode* (restart once).
+5. **Open <https://mygeosim.vercel.app>** -- the *Device Status* panel should
+   read *Backend: Local bridge* and every row should be green.
+6. Search a place, click **Set Location**, and open Maps on the phone.
+
+Leave the terminal running the whole time. When you are done, press
+**Reset to Real GPS** in the app.
 
 ## Cloud app + local bridge
 

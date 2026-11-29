@@ -36,6 +36,9 @@ d:\MyGeoSim\
 ├── device.py         # Device layer: pymobiledevice3 wrapper, Job/JobRegistry
 ├── templates/
 │   └── index.html    # Seluruh UI (Leaflet, panel, SSE/WS client) — file besar
+├── docs/
+│   ├── panduan-awam.html # Panduan pemula (bahasa sederhana) — served di /panduan
+│   └── panduan-iphone.html # Panduan lanjutan
 ├── test_device.py    # Test runner: fake lockdown + fake DVT devices
 ├── test_bridge.py    # Test runner bridge: REST + WebSocket handshake (wsproto)
 ├── requirements.txt  # flask, flask-cors, pymobiledevice3, requests
@@ -177,6 +180,9 @@ Tidak ada linter/formatter yang dikonfigurasi di repo. Jangan tambahkan kecuali 
   - `MYGEOSIM_CORS_ORIGINS` — daftar origin yang boleh memanggil API.
 - Banner "Device control is unavailable here" di `templates/index.html`
   hanya dirender saat `device_available` false.
+- Route `/panduan` menyajikan `docs/panduan-awam.html` (panduan pemula) —
+  ada di `app.py` dan `bridge.py`; `docs/**` ikut di bundle Vercel
+  (`includeFiles`).
 - `bridge.py` **tidak** ikut ter-deploy ke Vercel (entrypoint tetap `app.py`).
   Cloud hanya butuh frontend; bridge dipakai user di komputernya sendiri.
 

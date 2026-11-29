@@ -28,7 +28,7 @@ from typing import Any, Optional
 
 from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.templating import Jinja2Templates
 
 import device
@@ -520,6 +520,15 @@ async def index(request: Request):
     return templates.TemplateResponse(
         request, "index.html", {"device_available": PYMOBILEDEVICE_AVAILABLE}
     )
+
+
+@app.get("/panduan")
+async def panduan():
+    """The beginner guide, served from the bridge itself."""
+    guide = Path(__file__).resolve().parent / "docs" / "panduan-awam.html"
+    if not guide.is_file():
+        return JSONResponse({"success": False, "error": "Guide not found"}, status_code=404)
+    return FileResponse(guide, media_type="text/html")
 
 
 @app.get("/api/health")

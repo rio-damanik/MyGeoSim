@@ -8,7 +8,7 @@
   "functions": {
     "app.py": {
       "maxDuration": 60,
-      "includeFiles": "templates/**",
+      "includeFiles": "templates/**,docs/**",
       "excludeFiles": "{.venv/**,.code-review-graph/**,.claude/**,__pycache__/**,logs/**,uploads/**,test_device.py,test_bridge.py,bridge.py,requirements-bridge.txt,.claudeignore,README.md,.git/**}"
     }
   }

@@ -220,6 +220,10 @@ def run(base: str, port: int) -> int:
     check("bridge serves the page", resp.status_code == 200 and "Device Status" in resp.text)
     check("page knows the device layer is present", 'data-device-available="true"' in resp.text)
 
+    resp = requests.get(f"{base}/panduan", timeout=10)
+    check("bridge serves the beginner guide", resp.status_code == 200 and "Panduan Pemula" in resp.text,
+          str(resp.status_code))
+
     # -- CORS --------------------------------------------------------------
     resp = requests.options(f"{base}/api/set-location", headers={
         "Origin": "https://mygeosim.vercel.app",
