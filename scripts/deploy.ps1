@@ -35,6 +35,11 @@
 .PARAMETER Port
     Port used for the temporary smoke-test server (default 5099).
 
+.PARAMETER ProdUrl
+    Production alias that the release smoke test hits (default
+    https://mygeosim.vercel.app). The immutable deployment URL is skipped on
+    purpose: it sits behind Vercel Deployment Protection.
+
 .PARAMETER WhatIf
     Print the plan and the quality gate, but make no changes at all -- no pip
     install, no git commit, no deploy.
@@ -57,7 +62,8 @@ param(
     [switch]$NoSync,
     [string]$Message = "",
     [switch]$NoPush,
-    [int]$Port = 5099
+    [int]$Port = 5099,
+    [string]$ProdUrl = "https://mygeosim.vercel.app"
 )
 
 $dryRun = [bool]$WhatIfPreference
@@ -238,25 +244,54 @@ if ($LASTEXITCODE -ne 0) { Fail "git push failed"; exit 1 }
 Ok "pushed to origin"
 
 Step "Release  vercel deploy --prod"
-$deployLog = & vercel deploy --prod --yes 2>&1
+# Vercel writes its banner to stderr; Windows PowerShell turns redirected
+# native stderr into NativeCommandError, so run it without 2>&1 and keep the
+# exit code, stdout is what carries the deployment URL.
+$deployLog = & vercel deploy --prod --yes
+$deployCode = $LASTEXITCODE
 $deployLog | ForEach-Object { Write-Host "    $_" }
-if ($LASTEXITCODE -ne 0) { Fail "vercel deploy failed"; exit 1 }
+if ($deployCode -ne 0) { Fail "vercel deploy failed (exit $deployCode)"; exit 1 }
 
-$url = ($deployLog | Select-String -Pattern '^https://\S+\.vercel\.app' | Select-Object -Last 1).Matches.Value
-if (-not $url) { $url = "https://mygeosim.vercel.app" }
-Ok "deployed: $url"
+$deploymentUrl = ($deployLog | Select-String -Pattern '^https://[a-z0-9-]+\.vercel\.app' | Select-Object -Last 1).Matches.Value
+if ($deploymentUrl) { Ok "deployment: $deploymentUrl" } else { $deploymentUrl = $ProdUrl }
+Ok "production alias: $ProdUrl"
 
-Step "Release  production smoke test"
+Step "Release  production smoke test ($ProdUrl)"
+# The canonical alias, not the immutable deployment URL: that one sits behind
+# Vercel Deployment Protection and answers with an SSO login page.
+$prodOk = $false
 for ($i = 0; $i -lt 20; $i++) {
     try {
-        $h = Invoke-RestMethod "$url/api/health" -TimeoutSec 10
-        if ($h.success) { Ok "prod health: version=$($h.version) device_support=$($h.device_support)"; break }
+        $h = Invoke-RestMethod "$ProdUrl/api/health" -TimeoutSec 15
+        if ($h.success) {
+            Ok "prod health: service=$($h.service) version=$($h.version) device_support=$($h.device_support)"
+            $prodOk = $true
+            break
+        }
+    }
+    catch { }
+    Start-Sleep -Seconds 3
+}
+if (-not $prodOk) { Fail "production /api/health never answered on $ProdUrl"; exit 1 }
+
+$pageOk = $false
+for ($i = 0; $i -lt 5; $i++) {
+    try {
+        $r = Invoke-WebRequest "$ProdUrl/" -TimeoutSec 20 -UseBasicParsing -Headers @{ Accept = "text/html" }
+        $html = "$($r.Content)"
+        if ($r.StatusCode -eq 200 -and $html -match 'MyGeoSim' -and -not ($html -match 'sso-api')) {
+            Ok "prod index renders (HTTP 200, $($html.Length) bytes)"
+            $pageOk = $true
+            break
+        }
+        Fail "prod index is not MyGeoSim (HTTP $($r.StatusCode), auth wall: $([bool]($html -match 'sso-api')))"
+        break
     }
     catch { Start-Sleep -Seconds 3 }
-    if ($i -eq 19) { Fail "production /api/health never answered"; exit 1 }
 }
+if (-not $pageOk) { Fail "production index never rendered on $ProdUrl"; exit 1 }
 
 Write-Host ""
-Write-Host "RELEASED -> $url" -ForegroundColor Green
+Write-Host "RELEASED -> $ProdUrl" -ForegroundColor Green
 Write-Host "Reminder: cloud build has no USB, so iPhone control stays local (python app.py)." -ForegroundColor Gray
 exit 0
