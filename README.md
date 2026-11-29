@@ -4,6 +4,11 @@ A local web application that simulates GPS location on a real iPhone over USB.
 Built with Flask, Leaflet.js and Tailwind CSS, on top of
 [pymobiledevice3](https://github.com/doronz88/pymobiledevice3).
 
+It also runs as a hosted app at **https://mygeosim.vercel.app**. That server
+has no USB port, so a **local bridge** on the computer the iPhone is plugged
+into takes the device commands -- see
+[Cloud app + local bridge](#cloud-app--local-bridge).
+
 **Supported devices: iPhone X and newer, running iOS 16.0 or later.** The
 transport is chosen automatically from the device's own reported iOS version --
 see [Supported iOS versions](#supported-ios-versions).
@@ -34,6 +39,8 @@ see [Supported iOS versions](#supported-ios-versions).
   stream of points instead of one HTTP request per point
 - **GPX track replay** with speed multiplier, progress and cancel
 - **Live status** over Server-Sent Events -- no polling
+- **Cloud app + local bridge** -- the hosted web app drives the iPhone through
+  a small bridge service running on the computer the phone is plugged into
 - **Device picker** when more than one iPhone is connected
 - **Favorites** stored in the browser
 - **Audit trail** of every command sent to the device, in
@@ -78,6 +85,88 @@ python app.py
 Open **http://127.0.0.1:5000**.
 
 That is the whole setup -- there is no second terminal to run.
+
+## Cloud app + local bridge
+
+The hosted app at **https://mygeosim.vercel.app** has no USB port, so it cannot
+reach an iPhone by itself. The **local bridge** is the missing half: a small
+FastAPI + WebSocket service that runs on the computer the iPhone is plugged
+into, and that the web app talks to over `ws://localhost:8000/ws`.
+
+```
+browser (mygeosim.vercel.app)  --ws://localhost:8000/ws-->  bridge (this computer)
+                                                                |
+                                                                +--> USB --> iPhone
+```
+
+The page looks for the bridge when it loads, and keeps looking every few
+seconds. As soon as the bridge answers, the **Backend** row of the *Device
+Status* panel reads "Local bridge", the panel fills in the iPhone's name, iOS
+version, pairing, Developer Mode and transport, and **Set Location** /
+**Reset GPS** become usable. While no bridge is running, the panel says "Not
+running" and the page shows a short install guide instead.
+
+### Install the bridge
+
+```powershell
+cd D:\MyGeoSim
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements-bridge.txt
+python bridge.py
+```
+
+macOS / Linux:
+
+```bash
+cd ~/MyGeoSim
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-bridge.txt
+python bridge.py
+```
+
+The bridge prints `MyGeoSim Local Bridge on http://127.0.0.1:8000`. Leave that
+terminal open, plug the iPhone in, and open **https://mygeosim.vercel.app** --
+or <http://localhost:8000>, which serves the same page straight from the
+bridge, so nothing depends on the hosted app at all.
+
+### Does it need Administrator or sudo?
+
+**No.** The bridge opens the iOS 17+ RSD tunnel in-process with
+pymobiledevice3's root-free `PreferredRsdTunnel`; there is no separate
+`tunneld` daemon and no elevated terminal.
+
+Administrator / sudo is only needed for two things, neither of which is the
+bridge itself:
+
+- **Linux**: installing the `usbmuxd` service
+  (`sudo apt install usbmuxd libimobiledevice-utils`) and the udev rules that
+  let an ordinary user talk to the phone.
+- **iOS 17.0--17.3 only**: a shared tunnel daemon --
+  `sudo python -m pymobiledevice3 remote tunneld` (macOS/Linux), or the same
+  command in an elevated terminal (Windows). iOS 17.4 and later never needs it.
+
+On **Windows** nothing needs elevation, but **Apple Devices** (or iTunes) must
+be installed so that the Apple Mobile Device service runs -- that is what
+pymobiledevice3 talks to over `127.0.0.1:27015`.
+
+### Bridge configuration
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `MYGEOSIM_BRIDGE_HOST` | `127.0.0.1` | Interface to bind |
+| `MYGEOSIM_BRIDGE_PORT` | `8000` | Port to listen on |
+| `MYGEOSIM_BRIDGE_ORIGINS` | localhost + `*.vercel.app` | Browser origins allowed to drive the bridge; `*` allows any |
+
+The bridge refuses state-changing requests from a page it does not trust, so a
+random website cannot move your phone.
+
+### Browser notes
+
+Chrome and Firefox allow `ws://localhost` from an `https://` page, because
+localhost counts as a secure origin. Safari blocks that mixed content; on
+Safari use <http://localhost:8000> (the page the bridge serves) rather than
+the hosted app.
 
 ## Supported iOS versions
 
@@ -154,9 +243,12 @@ The status panel tells you which transport your device is using: the
 ```
 MyGeoSim/
 ├── app.py                 # Flask routes (thin wrappers over device.py)
+├── bridge.py              # Local companion bridge: FastAPI + WebSocket on :8000
 ├── device.py              # pymobiledevice3 transport, sessions, jobs
 ├── test_device.py         # End-to-end tests against a fake iPhone
+├── test_bridge.py         # End-to-end tests for the bridge (HTTP + WebSocket)
 ├── requirements.txt
+├── requirements-bridge.txt
 ├── templates/
 │   └── index.html         # Frontend (Tailwind + Leaflet + Lucide)
 ├── logs/                  # Audit trail (JSONL)
@@ -165,7 +257,7 @@ MyGeoSim/
 ```
 
 `device.py` owns everything that touches the device, so it can be driven from
-the web UI, a CLI, or a test without an iPhone in the loop.
+the web UI, the bridge, a CLI, or a test without an iPhone in the loop.
 
 ### Backend endpoints
 
@@ -186,6 +278,23 @@ the web UI, a CLI, or a test without an iPhone in the loop.
 | `/api/search-location` | GET | Nominatim search |
 | `/api/health` | GET | Liveness probe used by CI / deploy script |
 
+The bridge serves the same set of endpoints, plus `/ws` for the live status
+and the commands. Two differences: the bridge's `/api/gpx/upload` takes the
+raw file bytes (the file name travels in the `X-Filename` header) instead of a
+multipart form, and it accepts commands over the WebSocket as well:
+
+```json
+{"action": "set_location", "lat": -6.2, "lng": 106.8}
+{"action": "reset_location"}
+{"action": "play_route", "start": {"lat": -6.2, "lng": 106.8}, "end": {"lat": -6.5, "lng": 106.9}, "speed_kmh": 15}
+{"action": "play_gpx", "file": "route.gpx", "speed": 4}
+{"action": "pause", "job_id": "abc123", "paused": true}
+{"action": "cancel", "job_id": "abc123"}
+{"action": "check_device"}
+```
+
+Every answer comes back as `{"action": "result", "request": ..., "result": ...}`.
+
 ### Threading model
 
 Flask is synchronous, so every coroutine is handed to a single, long-lived
@@ -195,14 +304,21 @@ cannot do IO in another, because its sockets are bound to the loop that made
 them. A per-request `asyncio.run` would break the tunnel on the second
 request.
 
+The bridge is async, but it obeys the same rule: it hands its device
+coroutines to `device.LoopRunner` (`bridge.device_call`) instead of awaiting
+them on the ASGI loop, so the sockets stay on the loop that created them.
+
 ## Project layout
 
 ```
 MyGeoSim/
 ├── app.py                 # Flask routes (thin wrappers over device.py)
+├── bridge.py              # Local companion bridge: FastAPI + WebSocket on :8000
 ├── device.py              # pymobiledevice3 transport, sessions, jobs
 ├── test_device.py         # End-to-end tests against a fake iPhone
+├── test_bridge.py         # End-to-end tests for the bridge (HTTP + WebSocket)
 ├── requirements.txt
+├── requirements-bridge.txt
 ├── templates/index.html   # Frontend (Tailwind + Leaflet + Lucide)
 ├── docs/
 │   ├── SDLC.md            # Software development life cycle
@@ -280,6 +396,18 @@ The `usbmuxd` service is not running.
 - Open the browser console (F12) for the failing request
 - Switch providers with the **Map Layer** dropdown
 
+### "Device control needs the local bridge"
+
+The page is served by a machine with no USB device transport (the hosted app),
+and no bridge answered on `localhost:8000`.
+
+- Start it: `python bridge.py` in the project folder
+- Check the **Backend** row of the *Device Status* panel -- it must read
+  "Local bridge"
+- Make sure the iPhone is plugged into **that** computer, not another one
+- On Safari, mixed content blocks the hosted app from reaching the bridge:
+  open <http://localhost:8000> instead
+
 ### "Address already in use" on port 5000
 
 ```powershell
@@ -294,6 +422,9 @@ Or set a different port: `MYGEOSIM_PORT=5001 python app.py`
 - Binds to **127.0.0.1** only, by default. Set `MYGEOSIM_HOST=0.0.0.0` to
   expose it on the LAN -- do that only on a trusted network, and put TLS in
   front of it if you do
+- The bridge binds to **127.0.0.1** as well (`MYGEOSIM_BRIDGE_HOST`) and only
+  accepts browser requests from localhost or the deployed domain; a
+  state-changing request from any other origin is refused with 403
 - The audit trail in `logs/mygeosim-audit.jsonl` records every coordinate
   sent to the device; treat it as location data
 - Pairing records are credentials and are stored by pymobiledevice3 in the
@@ -304,12 +435,15 @@ Or set a different port: `MYGEOSIM_PORT=5001 python app.py`
 ## Tests
 
 ```bash
-python test_device.py
+python test_device.py    # the whole stack against a fake iPhone
+python test_bridge.py    # the bridge, over real HTTP and a real WebSocket
 ```
 
-Runs the whole stack against a fake iPhone -- both transports (lockdown for
-iOS 16, DVT/RSD for iOS 17+), including stale-channel recovery, so no hardware
-is needed.
+`test_device.py` exercises both transports (lockdown for iOS 16, DVT/RSD for
+iOS 17+), including stale-channel recovery, so no hardware is needed.
+`test_bridge.py` starts the bridge on a free port and drives it with the same
+fake iPhone: REST commands, job control, the live WebSocket snapshot and the
+CORS rules.
 
 ## License
 

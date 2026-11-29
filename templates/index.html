@@ -577,19 +577,28 @@
          Tailwind CDN utilities so it wins the cascade). */
     </style>
   </head>
-  <body class="bg-surface-950 text-surface-50 min-h-screen">
+  <body class="bg-surface-950 text-surface-50 min-h-screen" data-device-available="{{ 'true' if device_available else 'false' }}">
     <div id="map"></div>
 
     <!-- Shown when the server has no USB device transport, e.g. the cloud build.
-         Map, search and route planning still work; only sending points to a
-         real iPhone needs the app running on the machine the phone is plugged into. -->
+         The local bridge takes over from there: this page looks for it on
+         localhost:8000 and routes every device command there once it answers. -->
     {% if not device_available %}
-    <div id="cloudNotice" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 glass-panel rounded-2xl px-4 py-3 w-80 max-w-[90vw]">
+    <div id="cloudNotice" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 glass-panel rounded-2xl px-4 py-3 w-96 max-w-[90vw]">
       <div class="flex items-start gap-3">
         <i data-lucide="info" class="w-5 h-5 text-primary-400 mt-0.5 shrink-0"></i>
         <div class="text-xs flex-1">
-          <p class="font-semibold text-surface-100 mb-1">Device control is unavailable here</p>
-          <p class="text-surface-400">This server has no USB connection to an iPhone. The map, search and route planning work, but sending locations to a phone requires running MyGeoSim locally with the device plugged in.</p>
+          <p class="font-semibold text-surface-100 mb-1">Device control needs the local bridge</p>
+          <p class="text-surface-400 mb-2">This server has no USB connection to an iPhone. Run the bridge on the computer the phone is plugged into -- it drives the phone over USB and this page talks to it automatically.</p>
+          <div class="rounded-lg bg-black/30 border border-white/10 px-2.5 py-2 font-mono text-[10.5px] text-surface-300 space-y-1">
+            <p><span class="text-surface-500">1.</span> pip install -r requirements-bridge.txt</p>
+            <p><span class="text-surface-500">2.</span> python bridge.py</p>
+            <p><span class="text-surface-500">3.</span> keep this page open, iPhone plugged in</p>
+          </div>
+          <button id="cloudNoticeRetry" class="mt-2 ctrl-btn !h-7 w-full border border-white/10 bg-white/5 text-surface-200 hover:bg-white/10">
+            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+            <span>Check for the bridge again</span>
+          </button>
         </div>
         <button id="cloudNoticeClose" class="p-1 rounded-lg hover:bg-white/10 transition-colors shrink-0" title="Dismiss">
           <i data-lucide="x" class="w-4 h-4 text-surface-400"></i>
@@ -615,6 +624,13 @@
           <div class="flex items-center gap-2">
             <div id="statusUsb" class="status-dot unknown"></div>
             <span id="statusUsbText" class="text-surface-300">Checking...</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="field-label !mb-0">Backend</span>
+          <div class="flex items-center gap-2">
+            <div id="statusBridge" class="status-dot unknown"></div>
+            <span id="statusBridgeText" class="text-surface-300">Checking...</span>
           </div>
         </div>
         <div class="flex items-center justify-between">
@@ -848,11 +864,11 @@
 
               <!-- Primary actions -->
               <div class="pt-0.5 grid grid-cols-2 gap-2">
-                <button id="btnSetLocation" class="ctrl-btn !h-9 bg-primary-600 text-white hover:bg-primary-500 shadow-[0_4px_14px_-4px_rgba(14,165,233,0.6)]">
+                <button id="btnSetLocation" class="ctrl-btn !h-9 bg-primary-600 text-white hover:bg-primary-500 shadow-[0_4px_14px_-4px_rgba(14,165,233,0.6)]" disabled>
                   <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
                   <span>Set Location</span>
                 </button>
-                <button id="btnResetLocation" class="ctrl-btn !h-9 border border-red-500/30 bg-red-600/30 text-red-200 hover:bg-red-600/50">
+                <button id="btnResetLocation" class="ctrl-btn !h-9 border border-red-500/30 bg-red-600/30 text-red-200 hover:bg-red-600/50" disabled>
                   <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
                   <span>Reset GPS</span>
                 </button>
@@ -924,6 +940,9 @@
 
     <script>
       // ========== STATE ==========
+      // Whether the server that served this page can drive a USB device.
+      const DEVICE_AVAILABLE = document.body.dataset.deviceAvailable === "true";
+
       const state = {
         map: null,
         currentMarker: null,
@@ -940,6 +959,8 @@
         gpx: { file: null, points: 0, jobId: null },
         routeJobId: null,
         currentCoords: { lat: 37.7749, lng: -122.4194 }, // Default SF
+        // Local bridge: the device commands go here when it is running.
+        bridge: { connected: false, base: "", ws: null },
       };
 
       const SPEED_PROFILES = {
@@ -1279,7 +1300,7 @@
         document.getElementById("routeProgressBar").style.width = "0%";
         document.getElementById("routeProgressText").textContent = "0%";
 
-        fetch("/api/route/play", {
+        fetch(apiUrl("/api/route/play"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -1305,7 +1326,7 @@
         if (!state.routeJobId) return;
         const paused = !state.routeAnimation.paused;
         state.routeAnimation.paused = paused;
-        fetch(`/api/job/${state.routeJobId}/pause`, {
+        fetch(apiUrl(`/api/job/${state.routeJobId}/pause`), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ paused }),
@@ -1318,7 +1339,7 @@
 
       function stopRouteSimulation(notify = true) {
         if (state.routeJobId) {
-          fetch(`/api/job/${state.routeJobId}/cancel`, { method: "POST" }).catch(() => {});
+          fetch(apiUrl(`/api/job/${state.routeJobId}/cancel`), { method: "POST" }).catch(() => {});
           state.routeJobId = null;
         }
         state.routeAnimation.running = false;
@@ -1629,11 +1650,120 @@
         checkDeviceReadiness();
       });
 
+      // ========== LOCAL BRIDGE ==========
+      // The hosted app has no USB port, so it looks for the bridge that runs
+      // on the machine the iPhone is plugged into. When the bridge answers,
+      // every device command is sent there instead of to the web server.
+      const BRIDGE_URLS = ["ws://localhost:8000/ws", "ws://127.0.0.1:8000/ws"];
+      let bridgeProbeTimer = null;
+
+      function apiUrl(path) {
+        return state.bridge.base ? state.bridge.base + path : path;
+      }
+
+      function setBridgeStatus(label, tone) {
+        const dot = document.getElementById("statusBridge");
+        const text = document.getElementById("statusBridgeText");
+        if (!dot || !text) return;
+        dot.className = "status-dot " + tone;
+        text.textContent = label;
+      }
+
+      function setNoticeVisible(visible) {
+        const notice = document.getElementById("cloudNotice");
+        if (notice) notice.classList.toggle("hidden", !visible);
+      }
+
+      function setDeviceControlsEnabled(enabled) {
+        document.getElementById("btnSetLocation").disabled = !enabled;
+        document.getElementById("btnResetLocation").disabled = !enabled;
+      }
+
+      function probeBridge() {
+        return new Promise((resolve) => {
+          const attempt = (index) => {
+            if (index >= BRIDGE_URLS.length) {
+              resolve(false);
+              return;
+            }
+            const url = BRIDGE_URLS[index];
+            let ws;
+            try {
+              ws = new WebSocket(url);
+            } catch (e) {
+              attempt(index + 1);
+              return;
+            }
+            let settled = false;
+            const fail = () => {
+              if (settled) return;
+              settled = true;
+              attempt(index + 1);
+            };
+            ws.onopen = () => {
+              if (settled) return;
+              settled = true;
+              onBridgeOpen(ws, url);
+              resolve(true);
+            };
+            ws.onerror = fail;
+            ws.onclose = fail;
+          };
+          attempt(0);
+        });
+      }
+
+      function onBridgeOpen(ws, url) {
+        state.bridge.connected = true;
+        state.bridge.ws = ws;
+        const httpBase = url.replace(/^ws/, "http").replace(/\/ws$/, "");
+        // Same origin as this page? Then the browser calls it without CORS.
+        state.bridge.base = location.origin === httpBase ? "" : httpBase;
+        setBridgeStatus("Local bridge", "connected");
+        setNoticeVisible(false);
+        if (state.events) {
+          state.events.close();
+          state.events = null;
+        }
+
+        ws.onmessage = (event) => {
+          let payload;
+          try {
+            payload = JSON.parse(event.data);
+          } catch (e) {
+            return;
+          }
+          handleEventPayload(payload);
+        };
+        ws.onclose = () => {
+          if (state.bridge.ws !== ws) return;
+          state.bridge.connected = false;
+          state.bridge.ws = null;
+          state.bridge.base = "";
+          setBridgeStatus(
+            DEVICE_AVAILABLE ? "This server" : "Not running",
+            DEVICE_AVAILABLE ? "connected" : "disconnected"
+          );
+          setNoticeVisible(!DEVICE_AVAILABLE);
+          connectSseEvents();
+          scheduleBridgeProbe();
+        };
+      }
+
+      function scheduleBridgeProbe() {
+        if (bridgeProbeTimer) return;
+        bridgeProbeTimer = setTimeout(async () => {
+          bridgeProbeTimer = null;
+          if (await probeBridge()) refreshDevices();
+          else scheduleBridgeProbe();
+        }, 5000);
+      }
+
       // ========== DEVICE API ==========
       async function checkDeviceReadiness(silent = false) {
         if (!silent) showToast("Checking iPhone readiness...", "info");
         try {
-          const resp = await fetch("/api/check-device", {
+          const resp = await fetch(apiUrl("/api/check-device"), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ udid: state.deviceUdid }),
@@ -1680,6 +1810,7 @@
           select.innerHTML = '<option value="">No device</option>';
           document.getElementById("statusUsb").className = "status-dot disconnected";
           document.getElementById("statusUsbText").textContent = "No device";
+          setDeviceControlsEnabled(false);
           state.deviceUdid = "";
           localStorage.removeItem("mygeosim_device");
           return;
@@ -1687,6 +1818,7 @@
 
         document.getElementById("statusUsb").className = "status-dot connected";
         document.getElementById("statusUsbText").textContent = "Connected";
+        setDeviceControlsEnabled(true);
         for (const d of devices) {
           const opt = document.createElement("option");
           opt.value = d.udid;
@@ -1705,7 +1837,7 @@
 
       async function refreshDevices() {
         try {
-          const resp = await fetch("/api/devices");
+          const resp = await fetch(apiUrl("/api/devices"));
           const data = await resp.json();
           if (!data.success) throw new Error(data.error || "device list failed");
           renderDeviceSelect(data.devices || []);
@@ -1716,8 +1848,11 @@
       }
 
       // ========== LIVE EVENTS ==========
-      function connectEvents() {
-        if (state.events) state.events.close();
+      function connectSseEvents() {
+        if (state.events) {
+          state.events.close();
+          state.events = null;
+        }
         const source = new EventSource("/api/events");
         state.events = source;
 
@@ -1730,14 +1865,35 @@
           }
           handleEventPayload(payload);
         };
-        source.onerror = () => {
-          document.getElementById("statusUsb").className = "status-dot warning";
-          document.getElementById("statusUsbText").textContent = "Reconnecting...";
-        };
+        // EventSource reconnects on its own, so a dropped stream only means
+        // the device row keeps its last known state.
+        source.onerror = () => {};
+      }
+
+      // The bridge takes over the device commands when it is running; the
+      // page's own server keeps them when it can drive USB itself.
+      async function setupDeviceBackend() {
+        if (await probeBridge()) {
+          // The bridge's WebSocket already carries the live status.
+          refreshDevices();
+          return;
+        }
+        setBridgeStatus(
+          DEVICE_AVAILABLE ? "This server" : "Not running",
+          DEVICE_AVAILABLE ? "connected" : "disconnected"
+        );
+        connectSseEvents();
+        refreshDevices();
+        scheduleBridgeProbe();
       }
 
       function handleEventPayload(payload) {
         if (payload.devices) renderDeviceSelect(payload.devices);
+
+        // The bridge remembers the last details it read from the phone, so a
+        // page that just connected still gets the panel filled in.
+        const cached = (payload.status || {})[state.deviceUdid];
+        if (cached && cached.checks) updateStatusUI(cached);
 
         const jobs = payload.jobs || [];
         for (const job of jobs) {
@@ -1764,7 +1920,7 @@
 
       async function finalJobStatus(jobId) {
         try {
-          const resp = await fetch(`/api/job/${jobId}`);
+          const resp = await fetch(apiUrl(`/api/job/${jobId}`));
           const data = await resp.json();
           return data.job || null;
         } catch (e) {
@@ -1818,10 +1974,21 @@
       }
 
       async function uploadGpx(file) {
-        const form = new FormData();
-        form.append("file", file);
         try {
-          const resp = await fetch("/api/gpx/upload", { method: "POST", body: form });
+          let resp;
+          if (state.bridge.connected) {
+            // The bridge takes the raw bytes; the file name rides along in a
+            // header, so no multipart parser is needed on that side.
+            resp = await fetch(apiUrl("/api/gpx/upload"), {
+              method: "POST",
+              headers: { "Content-Type": "application/octet-stream", "X-Filename": file.name },
+              body: file,
+            });
+          } else {
+            const form = new FormData();
+            form.append("file", file);
+            resp = await fetch("/api/gpx/upload", { method: "POST", body: form });
+          }
           const data = await resp.json();
           if (!data.success) throw new Error(data.error || "Upload failed");
 
@@ -1856,7 +2023,7 @@
         if (!state.gpx.file) return;
         const speed = parseFloat(document.getElementById("gpxSpeed").value);
         try {
-          const resp = await fetch("/api/gpx/play", {
+          const resp = await fetch(apiUrl("/api/gpx/play"), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ file: state.gpx.file, speed, udid: state.deviceUdid }),
@@ -1878,7 +2045,7 @@
         const jobId = state.gpx.jobId;
         state.gpx.jobId = null;
         try {
-          await fetch(`/api/job/${jobId}/cancel`, { method: "POST" });
+          await fetch(apiUrl(`/api/job/${jobId}/cancel`), { method: "POST" });
         } catch (e) {
           /* already gone */
         }
@@ -1889,7 +2056,7 @@
 
       async function sendLocationToDevice(lat, lng) {
         try {
-          const resp = await fetch("/api/set-location", {
+          const resp = await fetch(apiUrl("/api/set-location"), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ lat, lng, udid: state.deviceUdid }),
@@ -1918,7 +2085,7 @@
 
       async function resetDeviceLocation() {
         try {
-          const resp = await fetch("/api/reset-location", {
+          const resp = await fetch(apiUrl("/api/reset-location"), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ udid: state.deviceUdid }),
@@ -1955,6 +2122,7 @@
         // USB
         document.getElementById("statusUsb").className = "status-dot connected";
         document.getElementById("statusUsbText").textContent = "Connected";
+        setDeviceControlsEnabled(true);
 
         // Device info
         document.getElementById("statusDevice").textContent = `${device.name || "Unknown"}`;
@@ -2143,13 +2311,21 @@
       document.addEventListener("DOMContentLoaded", () => {
         initMap();
         lucide.createIcons();
-        refreshDevices();
-        connectEvents();
+        setupDeviceBackend();
 
         const notice = document.getElementById("cloudNotice");
         const noticeClose = document.getElementById("cloudNoticeClose");
         if (notice && noticeClose) {
-          noticeClose.addEventListener("click", () => notice.remove());
+          noticeClose.addEventListener("click", () => notice.classList.add("hidden"));
+        }
+        const noticeRetry = document.getElementById("cloudNoticeRetry");
+        if (noticeRetry) {
+          noticeRetry.addEventListener("click", async () => {
+            noticeRetry.disabled = true;
+            if (await probeBridge()) refreshDevices();
+            else scheduleBridgeProbe();
+            noticeRetry.disabled = false;
+          });
         }
       });
     </script>

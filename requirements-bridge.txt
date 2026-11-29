@@ -1,0 +1,19 @@
+# Local Companion Bridge -- install this on the computer the iPhone is
+# plugged into:
+#
+#     pip install -r requirements-bridge.txt
+#     python bridge.py
+#
+# The cloud build does not need any of this: it has no USB port. The bridge
+# is the part that talks to the phone.
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+requests>=2.31,<3
+
+# uvicorn speaks WebSocket through "websockets" or "wsproto"; wsproto is the
+# lighter one and needs no compiler.
+wsproto>=1.2,<2
+
+# Unlike the serverless build, the bridge always needs pymobiledevice3 --
+# it is what talks to usbmuxd and the lockdown/DVT services.
+pymobiledevice3>=11.66,<12

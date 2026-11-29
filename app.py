@@ -21,6 +21,7 @@ from device import (
     PYMOBILEDEVICE_AVAILABLE,
     UPLOAD_DIR,
     audit,
+    downsample,
     haversine_km,
     iter_gpx_track_points,
     jobs,
@@ -97,16 +98,6 @@ async def _restore_real_gps(session) -> None:
         await session.clear_location()
     except Exception as e:
         log.warning("Could not restore real GPS: %s", e)
-
-
-def _downsample(points: list[tuple[float, float]], limit: int) -> list[list[float]]:
-    """Thin a track down to at most *limit* points, for drawing on the map."""
-    if len(points) <= limit:
-        return [[lat, lng] for lat, lng in points]
-    step = len(points) / limit
-    thinned = [points[min(len(points) - 1, int(i * step))] for i in range(limit)]
-    thinned.append(points[-1])
-    return [[lat, lng] for lat, lng in thinned]
 
 
 # ---------------------------------------------------------------------------
@@ -284,7 +275,7 @@ def gpx_upload():
         "points": len(points),
         "start": {"lat": points[0].latitude, "lng": points[0].longitude},
         "end": {"lat": points[-1].latitude, "lng": points[-1].longitude},
-        "track": _downsample([(p.latitude, p.longitude) for p in points], 400),
+        "track": downsample([(p.latitude, p.longitude) for p in points], 400),
     })
 
 

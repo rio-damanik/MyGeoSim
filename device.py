@@ -142,6 +142,16 @@ def haversine_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
     return 2 * r * math.asin(math.sqrt(a))
 
 
+def downsample(points: list[tuple[float, float]], limit: int) -> list[list[float]]:
+    """Thin a track down to at most *limit* points, for drawing on the map."""
+    if len(points) <= limit:
+        return [[lat, lng] for lat, lng in points]
+    step = len(points) / limit
+    thinned = [points[min(len(points) - 1, int(i * step))] for i in range(limit)]
+    thinned.append(points[-1])
+    return [[lat, lng] for lat, lng in thinned]
+
+
 def interpolate_great_circle(
     lat1: float, lng1: float, lat2: float, lng2: float, fraction: float
 ) -> tuple[float, float]:
