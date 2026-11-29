@@ -8,8 +8,22 @@ Built with Flask, Leaflet.js and Tailwind CSS, on top of
 transport is chosen automatically from the device's own reported iOS version --
 see [Supported iOS versions](#supported-ios-versions).
 
+## Documentation
+
+| Document | What it covers |
+|---|---|
+| [Panduan iPhone](docs/panduan-iphone.html) | Step-by-step, visual guide: USB setup, Developer Mode, fake GPS |
+| [SDLC](docs/SDLC.md) | How this project is planned, designed, tested and released |
+| [CLAUDE.md](CLAUDE.md) | Architecture map and entry points for contributors |
+
+> **New here?** Open **[docs/panduan-iphone.html](docs/panduan-iphone.html)** in a
+> browser -- it walks you from plugging in the iPhone to a spoofed location.
+
 ## Features
 
+- **Modern glass UI** -- floating left sidebar, tabbed panel
+  (Single Location / GPX Replay), collapsible on desktop, slide-in drawer on
+  tablet and phone, dark glassmorphism styling
 - **Interactive map** with six tile providers (OpenStreetMap, CARTO Voyager,
   CARTO Dark Matter, Esri Street, Esri Satellite, OpenTopoMap), retina tiles and
   proper attribution
@@ -24,6 +38,20 @@ see [Supported iOS versions](#supported-ios-versions).
 - **Favorites** stored in the browser
 - **Audit trail** of every command sent to the device, in
   `logs/mygeosim-audit.jsonl`
+
+## Connect to your iPhone in 5 minutes
+
+1. Install **Apple Devices** (Windows) or **libimobiledevice** (macOS/Linux) so
+   `usbmuxd` runs.
+2. On the iPhone: **Settings -> Privacy & Security -> Developer Mode -> ON**,
+   restart, then confirm.
+3. Plug in a **data** USB cable, unlock the phone, tap **Trust**.
+4. Start MyGeoSim (`python app.py`) and open <http://127.0.0.1:5000>.
+5. Click **Check iPhone Readiness** in the *Device Status* box -- all rows green
+   -> search a place -> **Set Location** -> open Maps on the phone.
+
+Full illustrated walkthrough, including fake-GPS tips and troubleshooting:
+**[docs/panduan-iphone.html](docs/panduan-iphone.html)**.
 
 ## Requirements
 
@@ -156,6 +184,7 @@ the web UI, a CLI, or a test without an iPhone in the loop.
 | `/api/job/<id>/cancel` | POST | Cancel a job |
 | `/api/events` | GET | Server-Sent Events stream (devices + jobs) |
 | `/api/search-location` | GET | Nominatim search |
+| `/api/health` | GET | Liveness probe used by CI / deploy script |
 
 ### Threading model
 
@@ -165,6 +194,42 @@ one loop on purpose: a lockdown client or an RSD tunnel created in one loop
 cannot do IO in another, because its sockets are bound to the loop that made
 them. A per-request `asyncio.run` would break the tunnel on the second
 request.
+
+## Project layout
+
+```
+MyGeoSim/
+├── app.py                 # Flask routes (thin wrappers over device.py)
+├── device.py              # pymobiledevice3 transport, sessions, jobs
+├── test_device.py         # End-to-end tests against a fake iPhone
+├── requirements.txt
+├── templates/index.html   # Frontend (Tailwind + Leaflet + Lucide)
+├── docs/
+│   ├── SDLC.md            # Software development life cycle
+│   └── panduan-iphone.html# Illustrated iPhone / fake-GPS guide
+├── scripts/
+│   └── deploy.ps1         # One-command deploy (checks + service restart)
+├── logs/                  # Audit trail (JSONL)
+├── uploads/               # Uploaded GPX files
+└── README.md
+```
+
+## Deployment
+
+Deployment is scripted, idempotent and gated on the tests:
+
+```powershell
+# full: sync deps, run tests, smoke-test /api/health, (re)start the service
+.\scripts\deploy.ps1
+
+# skip tests (hotfix), or dry-run to see what would happen
+.\scripts\deploy.ps1 -SkipTests
+.\scripts\deploy.ps1 -WhatIf
+```
+
+The script stops with a non-zero exit code if any gate fails, so it is safe to
+call from CI. Rollback notes and the release checklist live in
+[docs/SDLC.md](docs/SDLC.md#deployment--release).
 
 ## Troubleshooting
 

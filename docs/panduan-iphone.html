@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panduan iPhone — MyGeoSim Fake GPS</title>
+    <meta name="description" content="Panduan langkah demi langkah menghubungkan iPhone ke MyGeoSim dan mengatur lokasi GPS palsu." />
+    <style>
+      :root {
+        --bg: #0b1120;
+        --panel: #121a2b;
+        --panel-2: #172034;
+        --line: rgba(148, 163, 184, 0.18);
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
+        --accent-2: #0ea5e9;
+        --ok: #34d399;
+        --warn: #fbbf24;
+        --danger: #f87171;
+        --radius: 14px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 76px;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(1100px 520px at 12% -8%, rgba(14, 165, 233, 0.16), transparent 60%), radial-gradient(900px 460px at 100% 0%, rgba(52, 211, 153, 0.08), transparent 55%), var(--bg);
+        color: var(--text);
+        font-family:
+          "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        line-height: 1.65;
+        font-size: 15.5px;
+      }
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      code,
+      pre,
+      kbd {
+        font-family: "SFMono-Regular", ui-monospace, Consolas, "Liberation Mono", monospace;
+        font-size: 0.88em;
+      }
+      code {
+        background: rgba(148, 163, 184, 0.14);
+        padding: 1px 6px;
+        border-radius: 6px;
+        color: #bae6fd;
+      }
+      pre {
+        background: #0a1220;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 14px 16px;
+        overflow-x: auto;
+        margin: 10px 0 0;
+        color: #cbd5e1;
+        line-height: 1.55;
+      }
+      pre code {
+        background: none;
+        padding: 0;
+        color: inherit;
+      }
+      kbd {
+        background: rgba(148, 163, 184, 0.18);
+        border: 1px solid var(--line);
+        border-bottom-width: 2px;
+        border-radius: 6px;
+        padding: 1px 7px;
+        color: #e2e8f0;
+        white-space: nowrap;
+      }
+
+      /* ---------- layout ---------- */
+      .wrap {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 0 20px 80px;
+      }
+      header.top {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        background: rgba(11, 17, 32, 0.82);
+        border-bottom: 1px solid var(--line);
+      }
+      .top-inner {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+      }
+      .dot {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        display: grid;
+        place-items: center;
+        font-size: 14px;
+        color: #04202f;
+        font-weight: 800;
+      }
+      .nav {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .nav a {
+        color: var(--muted);
+        font-size: 13px;
+        padding: 5px 10px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+      }
+      .nav a:hover {
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.06);
+        text-decoration: none;
+      }
+
+      h1 {
+        font-size: clamp(26px, 4vw, 36px);
+        line-height: 1.2;
+        margin: 40px 0 10px;
+        letter-spacing: -0.5px;
+      }
+      h2 {
+        font-size: 21px;
+        margin: 46px 0 14px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--line);
+        letter-spacing: -0.2px;
+      }
+      h3 {
+        font-size: 16px;
+        margin: 24px 0 8px;
+        color: #f1f5f9;
+      }
+      p {
+        margin: 10px 0;
+      }
+      .lead {
+        color: var(--muted);
+        font-size: 16.5px;
+        max-width: 720px;
+      }
+      ul,
+      ol {
+        padding-left: 22px;
+      }
+      li {
+        margin: 6px 0;
+      }
+
+      .card {
+        background: linear-gradient(180deg, var(--panel), var(--panel-2));
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 18px 20px;
+        margin: 16px 0;
+      }
+      .grid {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 3px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: rgba(56, 189, 248, 0.1);
+        color: #7dd3fc;
+      }
+      .pill.ok {
+        background: rgba(52, 211, 153, 0.12);
+        color: #6ee7b7;
+      }
+      .pill.warn {
+        background: rgba(251, 191, 36, 0.12);
+        color: #fcd34d;
+      }
+      .pill.bad {
+        background: rgba(248, 113, 113, 0.12);
+        color: #fca5a5;
+      }
+
+      .callout {
+        border-left: 3px solid var(--accent);
+        background: rgba(56, 189, 248, 0.07);
+        border-radius: 0 10px 10px 0;
+        padding: 12px 16px;
+        margin: 14px 0;
+        font-size: 14.5px;
+      }
+      .callout.warn {
+        border-left-color: var(--warn);
+        background: rgba(251, 191, 36, 0.07);
+      }
+      .callout.bad {
+        border-left-color: var(--danger);
+        background: rgba(248, 113, 113, 0.07);
+      }
+      .callout strong {
+        color: #f8fafc;
+      }
+
+      /* ---------- steps ---------- */
+      .step {
+        position: relative;
+        padding-left: 54px;
+        margin: 22px 0;
+        counter-increment: steps;
+      }
+      .steps {
+        counter-reset: steps;
+      }
+      .step::before {
+        content: counter(steps);
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        font-size: 15px;
+        color: #04202f;
+        background: linear-gradient(135deg, #7dd3fc, #0ea5e9);
+        box-shadow: 0 6px 18px rgba(14, 165, 233, 0.28);
+      }
+      .step h3 {
+        margin-top: 3px;
+      }
+
+      /* ---------- tables ---------- */
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+        min-width: 560px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        background: rgba(148, 163, 184, 0.08);
+        color: #cbd5e1;
+        font-weight: 600;
+        font-size: 12.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      /* ---------- checklist ---------- */
+      .check {
+        list-style: none;
+        padding: 0;
+        margin: 12px 0;
+      }
+      .check li {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        padding: 8px 0;
+        border-bottom: 1px dashed rgba(148, 163, 184, 0.14);
+      }
+      .check li:last-child {
+        border-bottom: none;
+      }
+      .check li::before {
+        content: "";
+        flex: 0 0 18px;
+        height: 18px;
+        margin-top: 3px;
+        border-radius: 5px;
+        border: 1.5px solid var(--accent);
+        background: rgba(56, 189, 248, 0.12);
+      }
+
+      /* ---------- mock UI ---------- */
+      .mock {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #0f172a;
+        padding: 12px;
+        margin-top: 12px;
+        font-size: 13px;
+      }
+      .mock-bar {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 10px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .mock-line {
+        height: 10px;
+        border-radius: 6px;
+        background: rgba(148, 163, 184, 0.16);
+        margin: 8px 0;
+      }
+      .mock-line.short {
+        width: 45%;
+      }
+      .mock-btn {
+        display: inline-block;
+        margin-top: 8px;
+        padding: 6px 14px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #38bdf8, #0284c7);
+        color: #03202e;
+        font-weight: 700;
+        font-size: 12px;
+      }
+
+      footer {
+        margin-top: 60px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      @media (max-width: 640px) {
+        .step {
+          padding-left: 46px;
+        }
+        .step::before {
+          width: 30px;
+          height: 30px;
+          font-size: 13px;
+        }
+        .nav {
+          display: none;
+        }
+      }
+      @media print {
+        body {
+          background: #fff;
+          color: #111;
+        }
+        header.top {
+          position: static;
+          background: #fff;
+        }
+        .card,
+        pre,
+        .table-wrap {
+          border-color: #ccc;
+          background: #fff;
+        }
+        a {
+          color: #0369a1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div class="top-inner">
+        <div class="brand"><span class="dot">G</span> MyGeoSim · Panduan iPhone</div>
+        <nav class="nav">
+          <a href="#persiapan">Persiapan</a>
+          <a href="#koneksi">Koneksi</a>
+          <a href="#lokasi">Set Lokasi</a>
+          <a href="#track">Rute GPX</a>
+          <a href="#reset">Reset</a>
+          <a href="#troubleshoot">Troubleshooting</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <h1>Cara menghubungkan iPhone &amp; mengatur lokasi GPS palsu</h1>
+      <p class="lead">Panduan lengkap dari nol: memasang driver, menghubungkan iPhone ke MyGeoSim yang berjalan di PC, lalu mengatur koordinat palsu — satu titik atau rute GPX yang bergerak.</p>
+
+      <div class="grid">
+        <div class="card">
+          <span class="pill">Waktu ±10 menit</span>
+          <h3>Yang dibutuhkan</h3>
+          <ul>
+            <li>iPhone dengan iOS 17+ (iOS 16 juga didukung)</li>
+            <li>Kabel USB data (bukan kabel charge-only)</li>
+            <li>PC Windows dengan Python 3.10+</li>
+            <li>MyGeoSim sudah berjalan di <code>http://127.0.0.1:5000</code></li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="pill warn">Legal &amp; etika</span>
+          <h3>Gunakan dengan bertanggung jawab</h3>
+          <p style="margin-top: 6px">
+            Fake GPS hanya untuk pengembangan, pengujian aplikasi, demo, dan keperluan pribadi pada perangkat milik Anda sendiri. Memanipulasi lokasi untuk menipu layanan (mis. game kompetitif, presensi kerja, asuransi) dapat melanggar
+            ketentuan layanan.
+          </p>
+        </div>
+      </div>
+
+      <h2 id="persiapan">1. Persiapan di PC (Windows)</h2>
+
+      <div class="steps">
+        <div class="step">
+          <h3>Install dependensi MyGeoSim</h3>
+          <p>Buka PowerShell di folder proyek, buat virtualenv lalu install paket:</p>
+          <pre><code>cd d:\MyGeoSim
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt</code></pre>
+          <p>Paket kunci adalah <code>pymobiledevice3</code> yang dipakai untuk berbicara dengan layanan <em>DeveloperDiskImage</em> iPhone melalui USB.</p>
+        </div>
+
+        <div class="step">
+          <h3>Install Apple Devices / iTunes</h3>
+          <p>Di Windows, layanan Apple Mobile Device Service harus tersedia agar port USB iPhone terdeteksi. Paling mudah: install <strong>Apple Devices</strong> dari Microsoft Store (atau iTunes versi desktop).</p>
+          <div class="callout">
+            <strong>Tanpa iPhone terhubung?</strong> MyGeoSim tetap bisa dibuka dan dipakai untuk merancang rute; hanya tombol <em>Set Location</em> yang akan menampilkan pesan <code>pymobiledevice3 tidak tersedia</code>.
+          </div>
+        </div>
+
+        <div class="step">
+          <h3>Jalankan server</h3>
+          <pre><code>python app.py</code></pre>
+          <p>Buka browser di PC: <code>http://127.0.0.1:5000</code>. Status di pojok kanan atas harus berubah jadi hijau saat iPhone terdeteksi.</p>
+        </div>
+      </div>
+
+      <h2 id="koneksi">2. Menghubungkan iPhone ke PC</h2>
+
+      <div class="steps">
+        <div class="step">
+          <h3>Colok kabel &amp; percayai komputer</h3>
+          <p>Pakai kabel USB data. Di layar iPhone akan muncul <em>“Trust This Computer?”</em> → ketuk <strong>Trust</strong>, lalu masukkan passcode.</p>
+          <ul>
+            <li>Layar iPhone jangan dikunci saat pairing pertama.</li>
+            <li>Jika dialog tidak muncul: cabut-colok ulang, atau buka Apple Devices untuk memicu pairing.</li>
+          </ul>
+        </div>
+
+        <div class="step">
+          <h3>Buka panel koneksi di MyGeoSim</h3>
+          <p>Di panel kiri (sidebar), pilih bagian <strong>Device</strong>, lalu tekan tombol <strong>Check iPhone Readiness</strong>.</p>
+          <div class="mock">
+            <div class="mock-bar"><span class="pill ok">● iPhone connected</span> iPhone 13 · iOS 17.4 · USB</div>
+            <div class="mock-line"></div>
+            <div class="mock-line short"></div>
+            <span class="mock-btn">Check iPhone Readiness</span>
+          </div>
+          <p>Pemeriksaan ini mengisi Developer Disk Image bila belum terpasang — langkah otomatis yang wajib sebelum lokasi bisa diubah.</p>
+        </div>
+
+        <div class="step">
+          <h3>Pastikan status hijau</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Status</th>
+                  <th>Artinya</th>
+                  <th>Tindakan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="pill ok">Ready</span></td>
+                  <td>iPhone terdeteksi, DDI terpasang, siap menerima koordinat.</td>
+                  <td>Lanjut ke langkah 3.</td>
+                </tr>
+                <tr>
+                  <td><span class="pill warn">No device</span></td>
+                  <td>USB terhubung tapi iPhone belum dipercaya / belum terkunci dibuka.</td>
+                  <td>Buka kunci iPhone, ketuk Trust, ulangi cek.</td>
+                </tr>
+                <tr>
+                  <td><span class="pill bad">Error</span></td>
+                  <td>Layanan Apple tidak berjalan atau DDI gagal di-mount.</td>
+                  <td>Lihat bagian <a href="#troubleshoot">Troubleshooting</a>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <h2 id="lokasi">3. Mengatur lokasi palsu (Single Location)</h2>
+
+      <div class="steps">
+        <div class="step">
+          <h3>Pilih titik di peta</h3>
+          <p>Klik di mana saja pada peta, atau cari nama tempat pada kolom <strong>Search Location</strong>. Marker akan menandai titik tersebut dan nilai Latitude/Longitude terisi otomatis.</p>
+        </div>
+
+        <div class="step">
+          <h3>Sesuaikan parameter</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Field</th>
+                  <th>Keterangan</th>
+                  <th>Contoh</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Latitude</td>
+                  <td>Lintang, −90 s/d 90</td>
+                  <td><code>-6.2088</code></td>
+                </tr>
+                <tr>
+                  <td>Longitude</td>
+                  <td>Bujur, −180 s/d 180</td>
+                  <td><code>106.8456</code></td>
+                </tr>
+                <tr>
+                  <td>Altitude</td>
+                  <td>Ketinggian dalam meter</td>
+                  <td><code>25</code></td>
+                </tr>
+                <tr>
+                  <td>Accuracy</td>
+                  <td>Radius akurasi (m) — nilai kecil = lebih “pasti”</td>
+                  <td><code>5</code></td>
+                </tr>
+                <tr>
+                  <td>Map Layer</td>
+                  <td>Street / Satellite / Terrain</td>
+                  <td><code>Street</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3>Tekan “Set Location”</h3>
+          <p>MyGeoSim mengirim koordinat ke iPhone. Buka aplikasi peta atau Compass di iPhone — lokasi Anda kini berada di titik tersebut.</p>
+          <div class="callout warn"><strong>Jangan putuskan kabel.</strong> Lokasi akan kembali ke aslinya bila iPhone restart, kabel dicabut, atau sesi ditutup.</div>
+          <div class="callout"><strong>Simpan sebagai favorit?</strong> Klik 👉 <em>Save to Favorites</em> untuk memakai ulang titik ini nanti tanpa mencari ulang.</div>
+        </div>
+      </div>
+
+      <h2 id="track">4. Simulasi rute bergerak (GPX Track Replay)</h2>
+      <p>Berguna untuk menguji aplikasi navigasi, ride-hailing, atau fitness tracking.</p>
+      <ol>
+        <li>Buka tab <strong>GPX Track</strong> di panel kontrol.</li>
+        <li>Unggah file <code>.gpx</code> (hasil export Strava / Google Earth / gpx.studio).</li>
+        <li>Atur kecepatan playback (mis. 1×, 5×, 20×).</li>
+        <li>Tekan <strong>Play</strong>. Titik pada peta bergerak mengikuti jalur.</li>
+        <li>Gunakan <strong>Pause</strong> / <strong>Cancel</strong> untuk berhenti di tengah rute.</li>
+      </ol>
+      <div class="callout"><strong>Tip membuat track sederhana:</strong> buat 3–5 titik waypoint di <a href="https://gpx.studio" target="_blank" rel="noreferrer">gpx.studio</a>, export sebagai GPX, lalu unggah.</div>
+
+      <h2 id="reset">5. Mengembalikan GPS asli</h2>
+      <ul class="check">
+        <li>Tekan tombol <strong>Reset to Real GPS</strong> di panel kontrol.</li>
+        <li>Tunggu hingga status menunjukkan <em>GPS restored</em>.</li>
+        <li>Cabut kabel USB dengan aman.</li>
+        <li>Jika lokasi masih “nyangkut”: <em>restart iPhone</em> — ini memaksa CoreLocation memuat ulang posisi asli.</li>
+      </ul>
+
+      <h2 id="troubleshoot">6. Troubleshooting</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Gejala</th>
+              <th>Penyebab umum</th>
+              <th>Solusi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>iPhone tidak terdeteksi</td>
+              <td>Kabel charge-only, Apple Devices belum terinstall</td>
+              <td>Ganti kabel data, install Apple Devices, jalankan <code>pymobiledevice3 usbmux list</code></td>
+            </tr>
+            <tr>
+              <td><em>DeveloperDiskImage not mounted</em></td>
+              <td>DDI belum terpasang untuk versi iOS ini</td>
+              <td>Tekan <strong>Check iPhone Readiness</strong> ulang; pastikan iPhone tidak terkunci</td>
+            </tr>
+            <tr>
+              <td>Lokasi tidak berubah di iPhone</td>
+              <td>Aplikasi di HP memakai cache GPS atau memakai lokasi jaringan</td>
+              <td>Buka Maps/Compass, matikan Wi-Fi sebentar, restart aplikasi target</td>
+            </tr>
+            <tr>
+              <td>“Pairing required”</td>
+              <td>Trust belum diberikan</td>
+              <td>Buka kunci iPhone, ketuk Trust, masukkan passcode</td>
+            </tr>
+            <tr>
+              <td>Server crash / port dipakai</td>
+              <td>Instance lain berjalan</td>
+              <td>Set variabel <code>MYGEOSIM_PORT</code> ke port lain, mis. 5001</td>
+            </tr>
+            <tr>
+              <td>Tombol Set Location nonaktif</td>
+              <td>pymobiledevice3 tidak terinstall</td>
+              <td><code>pip install pymobiledevice3</code> lalu restart server</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>7. Checklist sebelum uji coba</h2>
+      <ul class="check">
+        <li>Server MyGeoSim berjalan tanpa error di terminal.</li>
+        <li>Status Device di pojok kanan atas berwarna hijau.</li>
+        <li>iPhone menampilkan ikon baterai/charging saat dicolok (kabel data bekerja).</li>
+        <li>Developer Disk Image sudah ter-mount.</li>
+        <li>Lokasi palsu terlihat di aplikasi peta iPhone setelah menekan Set Location.</li>
+        <li>Fitur Reset to Real GPS sudah diuji dan berjalan.</li>
+      </ul>
+
+      <h2>8. Variabel lingkungan berguna</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Variabel</th>
+              <th>Default</th>
+              <th>Fungsi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>MYGEOSIM_HOST</code></td>
+              <td><code>127.0.0.1</code></td>
+              <td>Alamat bind server</td>
+            </tr>
+            <tr>
+              <td><code>MYGEOSIM_PORT</code></td>
+              <td><code>5000</code></td>
+              <td>Port HTTP</td>
+            </tr>
+            <tr>
+              <td><code>MYGEOSIM_DEBUG</code></td>
+              <td><code>0</code></td>
+              <td>Set <code>1</code> untuk log debug</td>
+            </tr>
+            <tr>
+              <td><code>MYGEOSIM_CORS_ORIGINS</code></td>
+              <td>(kosong)</td>
+              <td>Daftar origin CORS dipisah koma</td>
+            </tr>
+            <tr>
+              <td><code>MYGEOSIM_SSE_MAX_SECONDS</code></td>
+              <td><code>0</code></td>
+              <td>Batas durasi stream SSE (0 = tanpa batas)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer>
+        MyGeoSim · Panduan iPhone. Selain panduan ini, lihat
+        <a href="SDLC.md">SDLC.md</a> dan <a href="../README.md">README</a> pada repositori.
+      </footer>
+    </div>
+  </body>
+</html>

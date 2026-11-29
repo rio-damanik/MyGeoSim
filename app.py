@@ -43,6 +43,8 @@ from flask_cors import CORS
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("mygeosim")
 
+APP_VERSION = os.environ.get("MYGEOSIM_VERSION", "1.0.0")
+
 app = Flask(__name__)
 
 # On a public deployment an open CORS policy lets any site drive the API.
@@ -504,6 +506,21 @@ def search_location():
     except Exception as e:
         log.warning("search failed: %s", e)
         return jsonify({"results": [], "error": str(e)})
+
+
+# ---------------------------------------------------------------------------
+# Health check (deploy pipeline + uptime monitor)
+# ---------------------------------------------------------------------------
+
+@app.route("/api/health", methods=["GET"])
+def health():
+    return jsonify({
+        "success": True,
+        "service": "mygeosim",
+        "version": APP_VERSION,
+        "device_support": PYMOBILEDEVICE_AVAILABLE,
+        "time": time.time(),
+    })
 
 
 # ---------------------------------------------------------------------------

@@ -1,114 +1,507 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MyGeoSim - iOS GPS Simulator</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230ea5e9'/%3E%3Cpath d='M16 6c-3.9 0-7 3.1-7 7 0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5A2.5 2.5 0 1 1 16 10a2.5 2.5 0 0 1 0 5.5z' fill='white'/%3E%3C/svg%3E">
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230ea5e9'/%3E%3Cpath d='M16 6c-3.9 0-7 3.1-7 7 0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5A2.5 2.5 0 1 1 16 10a2.5 2.5 0 0 1 0 5.5z' fill='white'/%3E%3C/svg%3E" />
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://cdn.jsdelivr.net/npm/lucide@latest"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
     <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        primary: {
-                            50: '#f0f9ff',
-                            100: '#e0f2fe',
-                            200: '#bae6fd',
-                            300: '#7dd3fc',
-                            400: '#38bdf8',
-                            500: '#0ea5e9',
-                            600: '#0284c7',
-                            700: '#0369a1',
-                            800: '#075985',
-                            900: '#0c4a6e',
-                        },
-                        surface: {
-                            50: '#f8fafc',
-                            100: '#f1f5f9',
-                            200: '#e2e8f0',
-                            300: '#cbd5e1',
-                            400: '#94a3b8',
-                            500: '#64748b',
-                            600: '#475569',
-                            700: '#334155',
-                            800: '#1e293b',
-                            900: '#0f172a',
-                            950: '#020617',
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                    },
-                    backdropBlur: {
-                        xs: '2px',
-                    }
-                }
-            }
-        }
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: {
+                50: "#f0f9ff",
+                100: "#e0f2fe",
+                200: "#bae6fd",
+                300: "#7dd3fc",
+                400: "#38bdf8",
+                500: "#0ea5e9",
+                600: "#0284c7",
+                700: "#0369a1",
+                800: "#075985",
+                900: "#0c4a6e",
+              },
+              surface: {
+                50: "#f8fafc",
+                100: "#f1f5f9",
+                200: "#e2e8f0",
+                300: "#cbd5e1",
+                400: "#94a3b8",
+                500: "#64748b",
+                600: "#475569",
+                700: "#334155",
+                800: "#1e293b",
+                900: "#0f172a",
+                950: "#020617",
+              },
+            },
+            fontFamily: {
+              sans: ["Inter", "system-ui", "sans-serif"],
+            },
+            backdropBlur: {
+              xs: "2px",
+            },
+          },
+        },
+      };
     </script>
     <style>
-        * { font-family: 'Inter', system-ui, sans-serif; }
-        #map { height: 100vh; width: 100%; z-index: 0; }
-        .leaflet-container { font-family: 'Inter', system-ui, sans-serif; }
-        .glass-panel {
-            background: rgba(15, 23, 42, 0.75);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(148, 163, 184, 0.15);
+      * {
+        font-family: "Inter", system-ui, sans-serif;
+      }
+      #map {
+        height: 100vh;
+        width: 100%;
+        z-index: 0;
+      }
+      .leaflet-container {
+        font-family: "Inter", system-ui, sans-serif;
+      }
+      .glass-panel {
+        background: rgba(23, 28, 38, 0.85);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(148, 163, 184, 0.12);
+        border-radius: 16px;
+        box-shadow: 0 8px 32px rgba(2, 6, 23, 0.45);
+      }
+      .glass-panel-light {
+        background: rgba(248, 250, 252, 0.85);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+      }
+      .tab-btn {
+        color: #94a3b8;
+      }
+      .tab-btn:hover {
+        color: #e2e8f0;
+        background: rgba(255, 255, 255, 0.06);
+      }
+      .tab-btn.active {
+        color: #f1f5f9;
+        background: rgba(14, 165, 233, 0.18);
+        box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
+      }
+      #panelToggle svg {
+        transition: transform 0.2s ease;
+      }
+      #panelToggle.collapsed svg {
+        transform: rotate(180deg);
+      }
+
+      /* ---- Compact dark control panel ---- */
+      .field-label {
+        display: block;
+        margin-bottom: 0.25rem;
+        font-size: 10.5px;
+        font-weight: 500;
+        line-height: 1.25;
+        letter-spacing: 0.02em;
+        color: #cbd5e1;
+      }
+      .field-input {
+        display: block;
+        width: 100%;
+        height: 32px;
+        padding: 0 0.55rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 9px;
+        font-size: 12.5px;
+        line-height: 1.2;
+        color: #f8fafc;
+        transition:
+          border-color 0.15s ease,
+          box-shadow 0.15s ease,
+          background 0.15s ease;
+      }
+      .field-input:focus {
+        outline: none;
+        background: rgba(255, 255, 255, 0.07);
+        border-color: rgba(56, 189, 248, 0.55);
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.16);
+      }
+      .field-input::placeholder {
+        color: #64748b;
+      }
+      /* Room for the copy button so the icon can never sit on top of the digits */
+      .field-input.has-trailing-icon {
+        padding-right: 2rem;
+      }
+      /* Static unit suffix (m) for the altitude / accuracy fields. */
+      .field-unit {
+        position: absolute;
+        right: 0.55rem;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 10.5px;
+        color: #64748b;
+        pointer-events: none;
+      }
+      /* Lucide replaces <i> with <svg>; block display keeps the glyph box tight
+         so trailing icons can never overlap the digits in an input. */
+      .icon-btn svg {
+        display: block;
+        pointer-events: none;
+      }
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        color: #94a3b8;
+        background: transparent;
+        transition:
+          background 0.15s ease,
+          color 0.15s ease;
+      }
+      .icon-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #e2e8f0;
+      }
+      .icon-btn[aria-expanded="true"] {
+        color: #7dd3fc;
+        background: rgba(14, 165, 233, 0.18);
+      }
+      .icon-btn.is-active {
+        color: #7dd3fc;
+        background: rgba(14, 165, 233, 0.18);
+        box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
+      }
+      .field-input::-webkit-outer-spin-button,
+      .field-input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      .field-input[type="number"] {
+        -moz-appearance: textfield;
+      }
+
+      /* Every select/dropdown inside the panels uses the same compact metrics */
+      #controlPanel select,
+      #statusBar select {
+        height: 30px;
+        padding: 0 0.5rem;
+        background-color: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 9px;
+        font-size: 11.5px;
+        color: #e2e8f0;
+        cursor: pointer;
+        transition:
+          border-color 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+      #controlPanel select:focus,
+      #statusBar select:focus {
+        outline: none;
+        border-color: rgba(56, 189, 248, 0.55);
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.16);
+      }
+      #controlPanel select option,
+      #statusBar select option {
+        background: #171c26;
+        color: #e2e8f0;
+      }
+
+      /* Generic compact button used across the panel */
+      .ctrl-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.375rem;
+        height: 32px;
+        padding: 0 0.75rem;
+        border-radius: 9px;
+        font-size: 12px;
+        font-weight: 500;
+        white-space: nowrap;
+        transition:
+          background 0.15s ease,
+          border-color 0.15s ease,
+          color 0.15s ease,
+          opacity 0.15s ease;
+      }
+      .ctrl-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      /* Floating map: markers can reach the edges under the left sidebar */
+      .leaflet-left .leaflet-control-zoom {
+        margin-top: 0.5rem;
+      }
+
+      #statusBar .status-dot {
+        transition:
+          background 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      /* The sidebar scrolls as a whole and the tab body hugs its content, so
+         the card never reserves empty space for the collapsed panels. */
+      #controlPanel #panelBody {
+        max-height: none;
+        overflow: visible;
+        overflow-x: hidden;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+      }
+      #panelBody::-webkit-scrollbar {
+        width: 6px;
+      }
+      #panelBody::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      #panelBody::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.3);
+        border-radius: 3px;
+      }
+      #panelBody::-webkit-scrollbar-thumb:hover {
+        background: rgba(148, 163, 184, 0.5);
+      }
+      /* The results list breaks out of the search card's padding. */
+      #searchResults:not(.hidden) {
+        display: block;
+      }
+      /* Panel bodies are flex containers: an explicit `hidden` must beat
+         `flex-col`, so a collapsed tab or panel really disappears. */
+      [data-tab-panel].hidden,
+      #controlPanel #panelBody.hidden {
+        display: none !important;
+      }
+      /* The sidebar never scrolls as a whole: the search card stays docked and
+         only the control panel body scrolls, so an open drawer cannot push the
+         search box out of view. */
+      #sidebar {
+        overflow: hidden;
+      }
+      /* Small screens: the toggle is a compact pill pinned to the same 1rem
+         gutter as the drawer. The drawer knows its size (--mobile-toggle-h) and
+         starts below it, so the two can never overlap. */
+      :root {
+        --mobile-toggle-top: 1rem;
+        --mobile-toggle-h: 34px;
+      }
+      /* Status card sits in the same gutter, so the drawer pill lines up with it. */
+      #statusBar {
+        top: var(--mobile-toggle-top);
+      }
+      #mobileSearchBtn {
+        top: var(--mobile-toggle-top);
+        width: auto;
+        height: var(--mobile-toggle-h);
+        padding: 0 0.65rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        font-size: 11.5px;
+        font-weight: 500;
+        white-space: nowrap;
+        color: #cbd5e1;
+        border-radius: 12px;
+        box-shadow: 0 6px 20px rgba(2, 6, 23, 0.4);
+        transition:
+          color 0.15s ease,
+          background 0.15s ease;
+      }
+      /* While the drawer is open the pill stays put, so it doubles as the
+         close button and never floats over the panel contents. The drawer
+         starts on the first free row: below the pill, or below the status
+         card when that card is taller and shares the same row. */
+      @media (max-width: 1023px) {
+        body.sidebar-open #sidebar {
+          top: var(
+            --drawer-top,
+            calc(var(--mobile-toggle-top) + var(--mobile-toggle-h) + 0.5rem)
+          );
+          max-height: calc(
+            100vh - var(--drawer-top, calc(var(--mobile-toggle-top) + var(--mobile-toggle-h) + 0.5rem)) -
+              0.5rem
+          );
         }
-        .glass-panel-light {
-            background: rgba(248, 250, 252, 0.85);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(148, 163, 184, 0.2);
+      }
+      #mobileSearchBtn:hover {
+        color: #f1f5f9;
+        background: rgba(255, 255, 255, 0.1);
+      }
+      #mobileSearchBtn.is-open {
+        color: #7dd3fc;
+        background: rgba(14, 165, 233, 0.18);
+      }
+      #controlPanel {
+        min-height: 0;
+      }
+      #panelBody {
+        min-height: 0;
+        overscroll-behavior: contain;
+      }
+      /* Collapsed: only the tab strip remains, as a compact dock. */
+      #controlPanel.is-collapsed #panelBody {
+        display: none;
+      }
+      .search-result-item:hover {
+        background: rgba(14, 165, 233, 0.1);
+      }
+      .search-result-item.dark:hover {
+        background: rgba(14, 165, 233, 0.2);
+      }
+      .speed-option.active {
+        background: rgba(14, 165, 233, 0.2);
+        border-color: #0ea5e9;
+      }
+      .speed-option.dark.active {
+        background: rgba(14, 165, 233, 0.3);
+        border-color: #38bdf8;
+      }
+      .favorite-item:hover {
+        background: rgba(148, 163, 184, 0.1);
+      }
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+      .status-dot.connected {
+        background: #22c55e;
+        box-shadow: 0 0 8px #22c55e;
+      }
+      .status-dot.disconnected {
+        background: #ef4444;
+        box-shadow: 0 0 8px #ef4444;
+      }
+      .status-dot.warning {
+        background: #f59e0b;
+        box-shadow: 0 0 8px #f59e0b;
+      }
+      .status-dot.unknown {
+        background: #64748b;
+      }
+      .route-marker-start {
+        background: #22c55e;
+        border-color: #22c55e;
+      }
+      .route-marker-end {
+        background: #ef4444;
+        border-color: #ef4444;
+      }
+      .route-line {
+        stroke: #0ea5e9;
+        stroke-width: 3;
+        stroke-dasharray: 8, 4;
+      }
+      .custom-marker {
+        background: transparent;
+        border: none;
+      }
+      .custom-marker-icon {
+        width: 32px;
+        height: 32px;
+        background: #0ea5e9;
+        border-radius: 50% 50% 50% 0;
+        transform: rotate(-45deg);
+        border: 3px solid white;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .custom-marker-icon svg {
+        transform: rotate(45deg);
+        width: 16px;
+        height: 16px;
+        color: white;
+      }
+      .route-marker {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 3px solid white;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: grab;
+      }
+      .route-marker:active {
+        cursor: grabbing;
+      }
+      .route-marker svg {
+        width: 10px;
+        height: 10px;
+        color: white;
+      }
+      .animate-pulse-slow {
+        animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
         }
-        .search-result-item:hover { background: rgba(14, 165, 233, 0.1); }
-        .search-result-item.dark:hover { background: rgba(14, 165, 233, 0.2); }
-        .speed-option.active {
-            background: rgba(14, 165, 233, 0.2);
-            border-color: #0ea5e9;
+        50% {
+          opacity: 0.5;
         }
-        .speed-option.dark.active {
-            background: rgba(14, 165, 233, 0.3);
-            border-color: #38bdf8;
+      }
+      .toast {
+        animation: slideIn 0.3s ease-out;
+      }
+      @keyframes slideIn {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
         }
-        .favorite-item:hover { background: rgba(148, 163, 184, 0.1); }
-        .status-dot { width: 8px; height: 8px; border-radius: 50%; }
-        .status-dot.connected { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
-        .status-dot.disconnected { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
-        .status-dot.warning { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
-        .status-dot.unknown { background: #64748b; }
-        .route-marker-start { background: #22c55e; border-color: #22c55e; }
-        .route-marker-end { background: #ef4444; border-color: #ef4444; }
-        .route-line { stroke: #0ea5e9; stroke-width: 3; stroke-dasharray: 8, 4; }
-        .custom-marker { background: transparent; border: none; }
-        .custom-marker-icon { width: 32px; height: 32px; background: #0ea5e9; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; }
-        .custom-marker-icon svg { transform: rotate(45deg); width: 16px; height: 16px; color: white; }
-        .route-marker { width: 24px; height: 24px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; cursor: grab; }
-        .route-marker:active { cursor: grabbing; }
-        .route-marker svg { width: 10px; height: 10px; color: white; }
-        .animate-pulse-slow { animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
-        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
-        .toast { animation: slideIn 0.3s ease-out; }
-        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-        .scrollbar-thin::-webkit-scrollbar { width: 6px; }
-        .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
-        .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 3px; }
-        .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.5); }
-        .dark .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); }
-        .dark .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.6); }
-        .leaflet-popup-content-wrapper { border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
-        .leaflet-popup-content { margin: 12px 16px; font-family: 'Inter', sans-serif; }
-        .leaflet-popup-tip { box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+      .scrollbar-thin::-webkit-scrollbar {
+        width: 6px;
+      }
+      .scrollbar-thin::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .scrollbar-thin::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.3);
+        border-radius: 3px;
+      }
+      .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+        background: rgba(148, 163, 184, 0.5);
+      }
+      .dark .scrollbar-thin::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.4);
+      }
+      .dark .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+        background: rgba(148, 163, 184, 0.6);
+      }
+      .leaflet-popup-content-wrapper {
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      }
+      .leaflet-popup-content {
+        margin: 12px 16px;
+        font-family: "Inter", sans-serif;
+      }
+      .leaflet-popup-tip {
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      }
     </style>
-</head>
-<body class="bg-surface-950 text-surface-50 min-h-screen">
+  </head>
+  <body class="bg-surface-950 text-surface-50 min-h-screen">
     <div id="map"></div>
 
     <!-- Shown when the server has no USB device transport, e.g. the cloud build.
@@ -116,1419 +509,1600 @@
          real iPhone needs the app running on the machine the phone is plugged into. -->
     {% if not device_available %}
     <div id="cloudNotice" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 glass-panel rounded-2xl px-4 py-3 w-80 max-w-[90vw]">
-        <div class="flex items-start gap-3">
-            <i data-lucide="info" class="w-5 h-5 text-primary-400 mt-0.5 shrink-0"></i>
-            <div class="text-xs flex-1">
-                <p class="font-semibold text-surface-100 mb-1">Device control is unavailable here</p>
-                <p class="text-surface-400">This server has no USB connection to an iPhone. The map, search and route planning work, but sending locations to a phone requires running MyGeoSim locally with the device plugged in.</p>
-            </div>
-            <button id="cloudNoticeClose" class="p-1 rounded-lg hover:bg-white/10 transition-colors shrink-0" title="Dismiss">
-                <i data-lucide="x" class="w-4 h-4 text-surface-400"></i>
-            </button>
+      <div class="flex items-start gap-3">
+        <i data-lucide="info" class="w-5 h-5 text-primary-400 mt-0.5 shrink-0"></i>
+        <div class="text-xs flex-1">
+          <p class="font-semibold text-surface-100 mb-1">Device control is unavailable here</p>
+          <p class="text-surface-400">This server has no USB connection to an iPhone. The map, search and route planning work, but sending locations to a phone requires running MyGeoSim locally with the device plugged in.</p>
         </div>
+        <button id="cloudNoticeClose" class="p-1 rounded-lg hover:bg-white/10 transition-colors shrink-0" title="Dismiss">
+          <i data-lucide="x" class="w-4 h-4 text-surface-400"></i>
+        </button>
+      </div>
     </div>
     {% endif %}
 
     <!-- Status Bar Top Right -->
-    <div id="statusBar" class="fixed top-4 right-4 z-40 glass-panel rounded-2xl p-3 w-72 max-w-xs animate-slideIn">
-        <div class="flex items-center justify-between mb-3">
-            <h3 class="font-semibold text-sm flex items-center gap-2">
-                <i data-lucide="cpu" class="w-4 h-4 text-primary-400"></i>
-                Device Status
-            </h3>
-            <button id="refreshStatus" class="p-1.5 rounded-lg hover:bg-white/10 transition-colors" title="Refresh">
-                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+    <div id="statusBar" class="fixed top-4 right-4 z-40 glass-panel p-3 w-72 max-w-[calc(100vw-2rem)] animate-slideIn">
+      <div class="flex items-center justify-between mb-2.5">
+        <h3 class="font-semibold text-[13px] flex items-center gap-2 text-surface-100">
+          <i data-lucide="cpu" class="w-4 h-4 text-primary-400"></i>
+          Device Status
+        </h3>
+        <button id="refreshStatus" class="icon-btn" title="Refresh device status">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+      <div class="space-y-1.5 text-[11px] text-surface-300">
+        <div class="flex items-center justify-between">
+          <span class="field-label !mb-0">Connection</span>
+          <div class="flex items-center gap-2">
+            <div id="statusUsb" class="status-dot unknown"></div>
+            <span id="statusUsbText" class="text-surface-300">Checking...</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="field-label !mb-0">Device</span>
+          <select id="deviceSelect" class="max-w-[150px]">
+            <option value="">No device</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="field-label !mb-0">Name</span>
+          <span id="statusDevice" class="text-surface-300 font-mono text-[10px] truncate max-w-[140px] text-right" title="-">-</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="field-label !mb-0">iOS Version</span>
+          <span id="statusIos" class="text-surface-300 font-mono text-[10px] truncate max-w-[140px] text-right">-</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="field-label !mb-0">Pairing</span>
+          <div class="flex items-center gap-2">
+            <div id="statusPairing" class="status-dot unknown"></div>
+            <span id="statusPairingText" class="text-surface-300">Unknown</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="field-label !mb-0">Developer Mode</span>
+          <div class="flex items-center gap-2">
+            <div id="statusDevMode" class="status-dot unknown"></div>
+            <span id="statusDevModeText" class="text-surface-300">Unknown</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="field-label !mb-0">Transport</span>
+          <div class="flex items-center gap-2">
+            <div id="statusTunnel" class="status-dot unknown"></div>
+            <span id="statusTunnelText" class="text-surface-300">Unknown</span>
+          </div>
+        </div>
+      </div>
+      <button id="btnCheckReady" class="ctrl-btn mt-2.5 w-full border border-white/10 bg-white/5 text-surface-200 hover:bg-white/10">
+        <i data-lucide="check-circle" class="w-3.5 h-3.5 text-primary-400"></i>
+        <span>Check iPhone Readiness</span>
+      </button>
+    </div>
+
+    <!-- ================= LEFT SIDEBAR: Search + Controls ================= -->
+    <aside id="sidebar" class="fixed top-4 left-4 z-40 w-[340px] max-w-[calc(100vw-2rem)] max-h-[calc(100vh-2rem)] flex-col gap-2.5 hidden lg:flex overflow-y-auto scrollbar-thin">
+      <!-- Search Location -->
+      <div id="searchPanel" class="glass-panel p-2.5 shrink-0 relative z-50">
+        <div class="relative">
+          <i data-lucide="search" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-surface-400 pointer-events-none"></i>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search location..."
+            class="field-input has-trailing-icon !h-9 !pl-8 !text-[13px]"
+            autocomplete="off" />
+          <button id="clearSearch" class="icon-btn absolute right-1 top-1/2 -translate-y-1/2 hidden" title="Clear">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <!-- Results float over the map instead of pushing the control panel down. -->
+        <div id="searchResults" class="hidden absolute left-0 right-0 top-full mt-1.5 z-50 max-h-[38vh] overflow-y-auto scrollbar-thin rounded-xl border border-white/10 bg-surface-950/95 backdrop-blur-md shadow-2xl"></div>
+      </div>
+
+      <!-- Control Panel (tabs live here) -->
+      <div id="controlPanel" class="glass-panel flex flex-col">
+        <!-- Header: tabs + collapse toggle -->
+        <div class="flex items-center gap-1.5 px-2.5 pt-2.5 pb-2 shrink-0">
+          <div class="flex items-center gap-0.5 bg-white/5 rounded-[10px] p-0.5 flex-1 min-w-0">
+            <button type="button" data-tab-target="location" class="tab-btn flex-1 min-w-0 flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[11.5px] font-medium transition-colors">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i>
+              <span class="truncate">Single Location</span>
             </button>
+            <button type="button" data-tab-target="gpx" class="tab-btn flex-1 min-w-0 flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[11.5px] font-medium transition-colors">
+              <i data-lucide="route" class="w-3.5 h-3.5 shrink-0"></i>
+              <span class="truncate">GPX Replay</span>
+            </button>
+          </div>
+          <button id="panelToggle" class="icon-btn shrink-0" title="Collapse panel">
+            <i data-lucide="chevron-down" class="w-4 h-4"></i>
+          </button>
         </div>
-        <div class="space-y-2 text-xs">
-            <div class="flex items-center justify-between">
-                <span class="text-surface-400">Connection</span>
-                <div class="flex items-center gap-2">
-                    <div id="statusUsb" class="status-dot unknown"></div>
-                    <span id="statusUsbText" class="text-surface-400">Checking...</span>
-                </div>
-            </div>
-            <div class="flex items-center justify-between">
-                <span class="text-surface-400">Device</span>
-                <select id="deviceSelect" class="max-w-[150px] bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-[10px] text-surface-200 focus:outline-none focus:ring-1 focus:ring-primary-500/50 cursor-pointer">
-                    <option value="">No device</option>
-                </select>
-            </div>
-            <div class="flex items-center justify-between">
-                <span class="text-surface-400">Name</span>
-                <span id="statusDevice" class="text-surface-300 font-mono text-[10px] truncate max-w-[140px] text-right">-</span>
-            </div>
-            <div class="flex items-center justify-between">
-                <span class="text-surface-400">iOS Version</span>
-                <span id="statusIos" class="text-surface-300 font-mono text-[10px] truncate max-w-[140px] text-right">-</span>
-            </div>
-            <div class="flex items-center justify-between">
-                <span class="text-surface-400">Pairing</span>
-                <div class="flex items-center gap-2">
-                    <div id="statusPairing" class="status-dot unknown"></div>
-                    <span id="statusPairingText" class="text-surface-400">Unknown</span>
-                </div>
-            </div>
-            <div class="flex items-center justify-between">
-                <span class="text-surface-400">Developer Mode</span>
-                <div class="flex items-center gap-2">
-                    <div id="statusDevMode" class="status-dot unknown"></div>
-                    <span id="statusDevModeText" class="text-surface-400">Unknown</span>
-                </div>
-            </div>
-            <div class="flex items-center justify-between">
-                <span class="text-surface-400">Transport</span>
-                <div class="flex items-center gap-2">
-                    <div id="statusTunnel" class="status-dot unknown"></div>
-                    <span id="statusTunnelText" class="text-surface-400">Unknown</span>
-                </div>
-            </div>
-        </div>
-    </div>
 
-    <!-- Search Panel Top Left -->
-    <div id="searchPanel" class="fixed top-4 left-4 z-40 glass-panel rounded-2xl w-80 max-w-xs hidden lg:block">
-        <div class="p-3">
-            <div class="relative">
-                <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-surface-400"></i>
-                <input type="text" id="searchInput" placeholder="Search location..." class="w-full bg-white/5 border border-white/10 rounded-xl px-10 py-2.5 text-sm text-surface-50 placeholder-surface-500 focus:outline-none focus:ring-2 focus:ring-primary-500/50 focus:border-transparent" autocomplete="off">
-                <button id="clearSearch" class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-surface-400 hover:text-surface-200 hidden" title="Clear">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <div id="searchResults" class="mt-2 max-h-60 overflow-y-auto scrollbar-thin hidden"></div>
-        </div>
-    </div>
-
-    <!-- Main Control Panel Bottom Center -->
-    <div id="controlPanel" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 glass-panel rounded-2xl p-4 w-full max-w-4xl mx-4">
-        <!-- Coordinates Display -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-            <div class="relative">
-                <label class="block text-xs text-surface-500 mb-1">Latitude</label>
-                <div class="flex items-center gap-2">
-                    <input type="number" id="latInput" step="any" class="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-surface-50 placeholder-surface-500 focus:outline-none focus:ring-2 focus:ring-primary-500/50 focus:border-transparent" placeholder="0.000000">
-                    <button id="copyLat" class="shrink-0 p-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors" title="Copy latitude">
-                        <i data-lucide="copy" class="w-4 h-4"></i>
+        <!-- Body -->
+        <div id="panelBody" class="px-2.5 pb-2.5">
+          <div class="flex flex-col gap-2.5">
+            <!-- ===== TAB: Single Location ===== -->
+            <div id="locationPanel" data-tab-panel="location" class="flex flex-col gap-2">
+              <!-- Coordinates -->
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="field-label">Latitude</label>
+                  <div class="relative">
+                    <input type="text" inputmode="decimal" id="latInput" class="field-input has-trailing-icon" placeholder="0.000000" autocomplete="off" />
+                    <button id="copyLat" class="icon-btn absolute right-1 top-1/2 -translate-y-1/2" title="Copy latitude">
+                      <i data-lucide="copy" class="w-3 h-3"></i>
                     </button>
+                  </div>
                 </div>
-            </div>
-            <div class="relative">
-                <label class="block text-xs text-surface-500 mb-1">Longitude</label>
-                <div class="flex items-center gap-2">
-                    <input type="number" id="lngInput" step="any" class="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-surface-50 placeholder-surface-500 focus:outline-none focus:ring-2 focus:ring-primary-500/50 focus:border-transparent" placeholder="0.000000">
-                    <button id="copyLng" class="shrink-0 p-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors" title="Copy longitude">
-                        <i data-lucide="copy" class="w-4 h-4"></i>
+                <div>
+                  <label class="field-label">Longitude</label>
+                  <div class="relative">
+                    <input type="text" inputmode="decimal" id="lngInput" class="field-input has-trailing-icon" placeholder="0.000000" autocomplete="off" />
+                    <button id="copyLng" class="icon-btn absolute right-1 top-1/2 -translate-y-1/2" title="Copy longitude">
+                      <i data-lucide="copy" class="w-3 h-3"></i>
                     </button>
+                  </div>
                 </div>
-            </div>
-            <div class="relative">
-                <label class="block text-xs text-surface-500 mb-1">Altitude (m)</label>
-                <input type="number" id="altInput" step="1" value="0" class="w-full min-w-0 bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-surface-50 placeholder-surface-500 focus:outline-none focus:ring-2 focus:ring-primary-500/50 focus:border-transparent">
-            </div>
-            <div class="relative">
-                <label class="block text-xs text-surface-500 mb-1">Accuracy (m)</label>
-                <input type="number" id="accInput" step="1" value="5" class="w-full min-w-0 bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-surface-50 placeholder-surface-500 focus:outline-none focus:ring-2 focus:ring-primary-500/50 focus:border-transparent">
-            </div>
-        </div>
+                <div>
+                  <label class="field-label">Altitude (m)</label>
+                  <div class="relative">
+                    <input type="text" inputmode="decimal" id="altInput" class="field-input has-trailing-icon" value="0" placeholder="0" autocomplete="off" />
+                    <span class="field-unit">m</span>
+                  </div>
+                </div>
+                <div>
+                  <label class="field-label">Accuracy (m)</label>
+                  <div class="relative">
+                    <input type="text" inputmode="decimal" id="accInput" class="field-input has-trailing-icon" value="5" placeholder="5" autocomplete="off" />
+                    <span class="field-unit">m</span>
+                  </div>
+                </div>
+              </div>
 
-        <!-- Map Layer Switch & Favorites -->
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <div class="flex items-center gap-3">
-                <span class="text-xs text-surface-500">Map Layer:</span>
-                <select id="mapLayerSelect" class="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-surface-50 focus:outline-none focus:ring-2 focus:ring-primary-500/50 focus:border-transparent cursor-pointer">
+              <!-- Map Layer + quick actions -->
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <label for="mapLayerSelect" class="field-label !mb-0 shrink-0">Map Layer</label>
+                  <select id="mapLayerSelect" class="flex-1 min-w-0 max-w-[140px]">
                     <option value="light" selected>OpenStreetMap</option>
                     <option value="voyager">CARTO Voyager</option>
                     <option value="street">Esri Street</option>
                     <option value="dark">CARTO Dark Matter</option>
                     <option value="satellite">Esri Satellite</option>
                     <option value="topo">OpenTopoMap</option>
-                </select>
-            </div>
-            <div class="flex items-center gap-2">
-                <button id="saveFavorite" class="flex items-center gap-1.5 px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-surface-300 hover:bg-white/10 transition-colors" title="Save current location as favorite">
-                    <i data-lucide="star" class="w-4 h-4"></i>
-                    <span>Save Favorite</span>
-                </button>
-                <button id="toggleFavorites" class="flex items-center gap-1.5 px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-surface-300 hover:bg-white/10 transition-colors" title="Show favorites">
-                    <i data-lucide="bookmark" class="w-4 h-4"></i>
-                    <span>Favorites</span>
-                </button>
-            </div>
-        </div>
+                  </select>
+                </div>
+                <div class="flex items-center gap-0.5 shrink-0">
+                  <button id="saveFavorite" class="icon-btn" title="Save current location as favorite">
+                    <i data-lucide="star" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button id="toggleFavorites" class="icon-btn" aria-expanded="false" title="Show favorites">
+                    <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button id="toggleRoutePanel" class="icon-btn" aria-expanded="false" title="Route simulation">
+                    <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
 
-        <!-- Route Simulation Panel -->
-        <div id="routePanel" class="border-t border-white/10 pt-4 mb-4 hidden">
-            <div class="flex items-center justify-between mb-3">
-                <h4 class="font-medium flex items-center gap-2">
-                    <i data-lucide="navigation" class="w-4 h-4 text-primary-400"></i>
+              <!-- Route Simulation (inline, scrolls with body) -->
+              <div id="routePanel" class="rounded-xl border border-white/10 bg-white/[0.03] p-2.5 hidden">
+                <div class="flex items-center justify-between mb-2">
+                  <h4 class="font-semibold text-[11.5px] flex items-center gap-1.5 text-surface-200">
+                    <i data-lucide="navigation" class="w-3.5 h-3.5 text-primary-400"></i>
                     Route Simulation
-                </h4>
-                <button id="closeRoutePanel" class="p-1.5 rounded-lg hover:bg-white/10 transition-colors">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
-                <div>
-                    <label class="block text-xs text-surface-500 mb-1">Start Point</label>
-                    <div class="flex items-center gap-2">
-                        <input type="text" id="routeStart" readonly class="flex-1 bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-surface-50 placeholder-surface-500" placeholder="Click on map or search">
-                        <button id="clearRouteStart" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors" title="Clear">
-                            <i data-lucide="x" class="w-4 h-4"></i>
-                        </button>
-                    </div>
+                  </h4>
+                  <button id="closeRoutePanel" class="icon-btn" title="Close">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                  </button>
                 </div>
-                <div>
-                    <label class="block text-xs text-surface-500 mb-1">End Point</label>
-                    <div class="flex items-center gap-2">
-                        <input type="text" id="routeEnd" readonly class="flex-1 bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-surface-50 placeholder-surface-500" placeholder="Click on map or search">
-                        <button id="clearRouteEnd" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors" title="Clear">
-                            <i data-lucide="x" class="w-4 h-4"></i>
-                        </button>
+                <div class="grid grid-cols-2 gap-2 mb-2">
+                  <div>
+                    <label class="field-label">Start Point</label>
+                    <div class="relative">
+                      <input type="text" id="routeStart" readonly class="field-input has-trailing-icon" placeholder="Click map or search" />
+                      <button id="clearRouteStart" class="icon-btn absolute right-1 top-1/2 -translate-y-1/2" title="Clear">
+                        <i data-lucide="x" class="w-3 h-3"></i>
+                      </button>
                     </div>
-                </div>
-                <div>
-                    <label class="block text-xs text-surface-500 mb-1">Speed Profile</label>
-                    <div class="flex items-center gap-2">
-                        <select id="routeSpeed" class="flex-1 bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-surface-50 focus:outline-none focus:ring-2 focus:ring-primary-500/50 focus:border-transparent cursor-pointer">
-                            <option value="5">Walking (5 km/h)</option>
-                            <option value="15" selected>Cycling (15 km/h)</option>
-                            <option value="50">Driving (50 km/h)</option>
-                            <option value="100">Fast (100 km/h)</option>
-                        </select>
+                  </div>
+                  <div>
+                    <label class="field-label">End Point</label>
+                    <div class="relative">
+                      <input type="text" id="routeEnd" readonly class="field-input has-trailing-icon" placeholder="Click map or search" />
+                      <button id="clearRouteEnd" class="icon-btn absolute right-1 top-1/2 -translate-y-1/2" title="Clear">
+                        <i data-lucide="x" class="w-3 h-3"></i>
+                      </button>
                     </div>
+                  </div>
                 </div>
-            </div>
-            <div class="flex items-center gap-3">
-                <button id="routePlay" class="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-primary-600 hover:bg-primary-500 rounded-xl font-medium text-sm transition-colors" disabled>
-                    <i data-lucide="play" class="w-4 h-4"></i>
-                    <span>Start Simulation</span>
-                </button>
-                <button id="routePause" class="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-white/5 border border-white/10 rounded-xl font-medium text-sm text-surface-300 hover:bg-white/10 transition-colors" disabled>
-                    <i data-lucide="pause" class="w-4 h-4"></i>
+                <div class="flex items-center gap-2 mb-2">
+                  <label for="routeSpeed" class="field-label !mb-0 shrink-0">Speed</label>
+                  <select id="routeSpeed" class="flex-1 min-w-0">
+                    <option value="5">Walking (5 km/h)</option>
+                    <option value="15" selected>Cycling (15 km/h)</option>
+                    <option value="50">Driving (50 km/h)</option>
+                    <option value="100">Fast (100 km/h)</option>
+                  </select>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button id="routePlay" class="ctrl-btn bg-primary-600 text-white hover:bg-primary-500" disabled>
+                    <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                    <span>Start</span>
+                  </button>
+                  <button id="routePause" class="ctrl-btn border border-white/10 bg-white/5 text-surface-300 hover:bg-white/10" disabled>
+                    <i data-lucide="pause" class="w-3.5 h-3.5"></i>
                     <span>Pause</span>
-                </button>
-                <button id="routeStop" class="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-red-600/50 border border-red-500/30 rounded-xl font-medium text-sm text-red-300 hover:bg-red-600/70 transition-colors" disabled>
-                    <i data-lucide="stop" class="w-4 h-4"></i>
+                  </button>
+                  <button id="routeStop" class="ctrl-btn border border-red-500/30 bg-red-600/40 text-red-200 hover:bg-red-600/60" disabled>
+                    <i data-lucide="square" class="w-3.5 h-3.5"></i>
                     <span>Stop</span>
-                </button>
-            </div>
-            <div class="mt-3">
-                <div class="flex items-center justify-between text-xs text-surface-500 mb-1">
+                  </button>
+                </div>
+                <div class="mt-2">
+                  <div class="flex items-center justify-between field-label">
                     <span>Progress</span>
-                    <span id="routeProgressText">0%</span>
-                </div>
-                <div class="h-1.5 bg-white/10 rounded-full overflow-hidden">
+                    <span id="routeProgressText" class="text-surface-200 font-mono">0%</span>
+                  </div>
+                  <div class="h-1 bg-white/10 rounded-full overflow-hidden">
                     <div id="routeProgressBar" class="h-full bg-primary-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-                </div>
-                <div class="flex items-center justify-between text-xs text-surface-500 mt-1">
+                  </div>
+                  <div class="flex items-center justify-between text-[10.5px] text-surface-400 mt-1 font-mono">
                     <span id="routeDistance">0 km</span>
                     <span id="routeETA">0 min</span>
                     <span id="routeSpeedDisplay">0 km/h</span>
+                  </div>
                 </div>
-            </div>
-        </div>
+              </div>
 
-        <!-- GPX Track Replay -->
-        <div id="gpxPanel" class="border-t border-white/10 pt-4 mb-4">
-            <div class="flex items-center justify-between mb-3">
-                <h4 class="font-medium flex items-center gap-2">
-                    <i data-lucide="route" class="w-4 h-4 text-primary-400"></i>
-                    GPX Track Replay
-                </h4>
-                <span id="gpxFileInfo" class="text-xs text-surface-500 truncate max-w-[220px]">No file loaded</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-3">
-                <input type="file" id="gpxFile" accept=".gpx,.kml,application/gpx+xml,text/xml" class="hidden">
-                <button id="gpxUpload" class="flex items-center gap-2 px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-surface-300 hover:bg-white/10 transition-colors">
-                    <i data-lucide="upload" class="w-4 h-4"></i>
-                    <span>Load GPX</span>
-                </button>
-                <div class="flex items-center gap-2">
-                    <label class="text-xs text-surface-500">Speed</label>
-                    <select id="gpxSpeed" class="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-surface-50 focus:outline-none focus:ring-2 focus:ring-primary-500/50 focus:border-transparent cursor-pointer">
-                        <option value="1">1x</option>
-                        <option value="2">2x</option>
-                        <option value="4" selected>4x</option>
-                        <option value="10">10x</option>
-                        <option value="50">50x</option>
-                    </select>
-                </div>
-                <button id="gpxPlay" class="flex items-center gap-2 px-4 py-2 bg-primary-600 hover:bg-primary-500 rounded-xl font-medium text-sm transition-colors disabled:opacity-40" disabled>
-                    <i data-lucide="play" class="w-4 h-4"></i>
-                    <span>Replay on Device</span>
-                </button>
-                <button id="gpxStop" class="flex items-center gap-2 px-3 py-2 bg-red-600/50 border border-red-500/30 rounded-xl text-sm text-red-300 hover:bg-red-600/70 transition-colors disabled:opacity-40" disabled>
-                    <i data-lucide="square" class="w-4 h-4"></i>
-                    <span>Stop</span>
-                </button>
-            </div>
-            <div class="mt-3">
-                <div class="flex items-center justify-between text-xs text-surface-500 mb-1">
-                    <span>Progress</span>
-                    <span id="gpxProgressText">0 / 0</span>
-                </div>
-                <div class="h-1.5 bg-white/10 rounded-full overflow-hidden">
-                    <div id="gpxProgressBar" class="h-full bg-primary-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Favorites Panel -->
-        <div id="favoritesPanel" class="border-t border-white/10 pt-4 hidden">
-            <div class="flex items-center justify-between mb-3">
-                <h4 class="font-medium flex items-center gap-2">
-                    <i data-lucide="bookmark" class="w-4 h-4 text-primary-400"></i>
+              <!-- Saved Favorites -->
+              <div id="favoritesPanel" class="rounded-xl border border-white/10 bg-white/[0.03] p-2.5 hidden">
+                <div class="flex items-center justify-between mb-1.5">
+                  <h4 class="font-semibold text-[11.5px] flex items-center gap-1.5 text-surface-200">
+                    <i data-lucide="bookmark" class="w-3.5 h-3.5 text-primary-400"></i>
                     Saved Favorites
-                </h4>
-                <button id="closeFavoritesPanel" class="p-1.5 rounded-lg hover:bg-white/10 transition-colors">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <div id="favoritesList" class="max-h-48 overflow-y-auto scrollbar-thin space-y-1">
-                <div class="text-center text-surface-500 py-8 text-sm">No favorites saved yet</div>
-            </div>
-        </div>
+                  </h4>
+                  <button id="closeFavoritesPanel" class="icon-btn" title="Close">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+                <div id="favoritesList" class="max-h-40 overflow-y-auto scrollbar-thin space-y-0.5">
+                  <div class="text-center text-surface-500 py-5 text-xs">No favorites saved yet</div>
+                </div>
+              </div>
 
-        <!-- Main Action Buttons -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <button id="btnCheckReady" class="flex items-center justify-center gap-2 px-4 py-3 bg-white/5 border border-white/10 rounded-xl font-medium text-sm text-surface-300 hover:bg-white/10 transition-colors">
-                <i data-lucide="check-circle" class="w-4 h-4"></i>
-                <span>Check iPhone Readiness</span>
-            </button>
-            <button id="btnSetLocation" class="flex items-center justify-center gap-2 px-4 py-3 bg-primary-600 hover:bg-primary-500 rounded-xl font-medium text-sm transition-colors">
-                <i data-lucide="map-pin" class="w-4 h-4"></i>
-                <span>Set Location</span>
-            </button>
-            <button id="btnResetLocation" class="flex items-center justify-center gap-2 px-4 py-3 bg-red-600/50 border border-red-500/30 rounded-xl font-medium text-sm text-red-300 hover:bg-red-600/70 transition-colors">
-                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                <span>Reset to Real GPS</span>
-            </button>
+              <!-- Primary actions -->
+              <div class="pt-0.5 grid grid-cols-2 gap-2">
+                <button id="btnSetLocation" class="ctrl-btn !h-9 bg-primary-600 text-white hover:bg-primary-500 shadow-[0_4px_14px_-4px_rgba(14,165,233,0.6)]">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                  <span>Set Location</span>
+                </button>
+                <button id="btnResetLocation" class="ctrl-btn !h-9 border border-red-500/30 bg-red-600/30 text-red-200 hover:bg-red-600/50">
+                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                  <span>Reset GPS</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- ===== TAB: GPX Track Replay ===== -->
+            <div id="gpxPanel" data-tab-panel="gpx" class="hidden flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="font-semibold text-[11.5px] flex items-center gap-1.5 text-surface-200 shrink-0">
+                  <i data-lucide="route" class="w-3.5 h-3.5 text-primary-400"></i>
+                  Track File
+                </h4>
+                <span id="gpxFileInfo" class="text-[10.5px] text-surface-300 truncate text-right" title="No file loaded">No file loaded</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-1.5">
+                <input type="file" id="gpxFile" accept=".gpx,.kml,application/gpx+xml,text/xml" class="hidden" />
+                <button id="gpxUpload" class="ctrl-btn border border-white/10 bg-white/5 text-surface-200 hover:bg-white/10 col-span-2">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                  <span>Load GPX / KML File</span>
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <label for="gpxSpeed" class="field-label !mb-0 shrink-0">Speed</label>
+                <select id="gpxSpeed" class="flex-1 min-w-0">
+                  <option value="1">1x</option>
+                  <option value="2">2x</option>
+                  <option value="4" selected>4x</option>
+                  <option value="10">10x</option>
+                  <option value="50">50x</option>
+                </select>
+              </div>
+
+              <div class="pt-0.5">
+                <div class="flex items-center justify-between field-label">
+                  <span>Progress</span>
+                  <span id="gpxProgressText" class="text-surface-200 font-mono">0 / 0</span>
+                </div>
+                <div class="h-1 bg-white/10 rounded-full overflow-hidden mb-2">
+                  <div id="gpxProgressBar" class="h-full bg-primary-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button id="gpxPlay" class="ctrl-btn col-span-2 bg-primary-600 text-white hover:bg-primary-500" disabled>
+                    <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                    <span>Replay</span>
+                  </button>
+                  <button id="gpxStop" class="ctrl-btn border border-red-500/30 bg-red-600/40 text-red-200 hover:bg-red-600/60" disabled>
+                    <i data-lucide="square" class="w-3.5 h-3.5"></i>
+                    <span>Stop</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-    </div>
+      </div>
+    </aside>
 
     <!-- Toast Container -->
-    <div id="toastContainer" class="fixed bottom-24 right-4 z-50 flex flex-col gap-2"></div>
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 w-80 max-w-[calc(100vw-2rem)]"></div>
 
-    <!-- Mobile Search Button -->
-    <button id="mobileSearchBtn" class="lg:hidden fixed top-4 left-4 z-40 glass-panel rounded-xl p-3 shadow-lg">
-        <i data-lucide="search" class="w-5 h-5"></i>
+    <!-- Mobile / tablet drawer toggle. Sits above the drawer, never inside it. -->
+    <button id="mobileSearchBtn" class="lg:hidden fixed left-4 z-30 glass-panel" title="Show panel" aria-expanded="false">
+      <i data-lucide="chevron-down" class="w-3.5 h-3.5 shrink-0 rotate-180"></i>
+      <span>Search &amp; Controls</span>
     </button>
 
     <script>
-        // ========== STATE ==========
-        const state = {
-            map: null,
-            currentMarker: null,
-            routeMarkers: { start: null, end: null },
-            routeLine: null,
-            routeAnimation: { running: false, paused: false, progress: 0, interval: null, points: [] },
-            favorites: JSON.parse(localStorage.getItem('mygeosim_favorites') || '[]'),
-            deviceInfo: null,
-            deviceUdid: localStorage.getItem('mygeosim_device') || '',
-            deviceKey: null,
-            devices: [],
-            events: null,
-            gpxLine: null,
-            gpx: { file: null, points: 0, jobId: null },
-            routeJobId: null,
-            currentCoords: { lat: 37.7749, lng: -122.4194 }, // Default SF
+      // ========== STATE ==========
+      const state = {
+        map: null,
+        currentMarker: null,
+        routeMarkers: { start: null, end: null },
+        routeLine: null,
+        routeAnimation: { running: false, paused: false, progress: 0, interval: null, points: [] },
+        favorites: JSON.parse(localStorage.getItem("mygeosim_favorites") || "[]"),
+        deviceInfo: null,
+        deviceUdid: localStorage.getItem("mygeosim_device") || "",
+        deviceKey: null,
+        devices: [],
+        events: null,
+        gpxLine: null,
+        gpx: { file: null, points: 0, jobId: null },
+        routeJobId: null,
+        currentCoords: { lat: 37.7749, lng: -122.4194 }, // Default SF
+      };
+
+      const SPEED_PROFILES = {
+        5: { label: "Walking", kmh: 5, color: "#22c55e" },
+        15: { label: "Cycling", kmh: 15, color: "#0ea5e9" },
+        50: { label: "Driving", kmh: 50, color: "#f59e0b" },
+        100: { label: "Fast", kmh: 100, color: "#ef4444" },
+      };
+
+      // ========== UTILS ==========
+      function showToast(message, type = "info", duration = 4000) {
+        const container = document.getElementById("toastContainer");
+        const toast = document.createElement("div");
+        toast.className = `toast glass-panel rounded-xl px-4 py-3 flex items-center gap-3 max-w-sm shadow-xl`;
+        const icons = {
+          success: '<i data-lucide="check-circle" class="w-5 h-5 text-green-400"></i>',
+          error: '<i data-lucide="alert-circle" class="w-5 h-5 text-red-400"></i>',
+          warning: '<i data-lucide="alert-triangle" class="w-5 h-5 text-yellow-400"></i>',
+          info: '<i data-lucide="info" class="w-5 h-5 text-blue-400"></i>',
+        };
+        toast.innerHTML = `${icons[type]}<span class="text-sm">${message}</span>`;
+        container.appendChild(toast);
+        lucide.createIcons();
+        setTimeout(() => {
+          toast.style.animation = "slideIn 0.3s ease-out reverse";
+          setTimeout(() => toast.remove(), 300);
+        }, duration);
+      }
+
+      function copyToClipboard(text, label = "Copied") {
+        const fallback = () => {
+          // navigator.clipboard needs a secure context; over plain HTTP on a
+          // LAN address it is undefined, so fall back to a scratch textarea.
+          const scratch = document.createElement("textarea");
+          scratch.value = text;
+          scratch.style.position = "fixed";
+          scratch.style.opacity = "0";
+          document.body.appendChild(scratch);
+          scratch.select();
+          try {
+            document.execCommand("copy");
+            showToast(`${label} copied to clipboard`, "success");
+          } catch (e) {
+            showToast(`Could not copy ${label.toLowerCase()}`, "error");
+          }
+          scratch.remove();
         };
 
-        const SPEED_PROFILES = {
-            5: { label: 'Walking', kmh: 5, color: '#22c55e' },
-            15: { label: 'Cycling', kmh: 15, color: '#0ea5e9' },
-            50: { label: 'Driving', kmh: 50, color: '#f59e0b' },
-            100: { label: 'Fast', kmh: 100, color: '#ef4444' }
+        if (!navigator.clipboard || !window.isSecureContext) {
+          fallback();
+          return;
+        }
+        navigator.clipboard
+          .writeText(text)
+          .then(() => showToast(`${label} copied to clipboard`, "success"))
+          .catch(fallback);
+      }
+
+      function formatCoords(lat, lng) {
+        return `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+      }
+
+      function haversineDistance(lat1, lng1, lat2, lng2) {
+        const R = 6371;
+        const dLat = ((lat2 - lat1) * Math.PI) / 180;
+        const dLng = ((lng2 - lng1) * Math.PI) / 180;
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      // Densified great-circle path, matching what the server actually drives
+      // the device along. Interpolating lat/lng linearly cuts a chord across
+      // the globe and drifts by tens of kilometres on long routes.
+      function greatCirclePoints(start, end, steps = 128) {
+        const toRad = (d) => (d * Math.PI) / 180;
+        const toDeg = (r) => (r * 180) / Math.PI;
+        const phi1 = toRad(start.lat),
+          phi2 = toRad(end.lat);
+        const lambda1 = toRad(start.lng),
+          lambda2 = toRad(end.lng);
+
+        const d = 2 * Math.asin(Math.sqrt(Math.sin((phi2 - phi1) / 2) ** 2 + Math.cos(phi1) * Math.cos(phi2) * Math.sin((lambda2 - lambda1) / 2) ** 2));
+        if (d < 1e-12) return [start, end];
+
+        const points = [];
+        for (let i = 0; i <= steps; i++) {
+          const f = i / steps;
+          const a = Math.sin((1 - f) * d) / Math.sin(d);
+          const b = Math.sin(f * d) / Math.sin(d);
+          const x = a * Math.cos(phi1) * Math.cos(lambda1) + b * Math.cos(phi2) * Math.cos(lambda2);
+          const y = a * Math.cos(phi1) * Math.sin(lambda1) + b * Math.cos(phi2) * Math.sin(lambda2);
+          const z = a * Math.sin(phi1) + b * Math.sin(phi2);
+          points.push({
+            lat: toDeg(Math.atan2(z, Math.sqrt(x * x + y * y))),
+            lng: toDeg(Math.atan2(y, x)),
+          });
+        }
+        return points;
+      }
+
+      // ========== MAP INIT ==========
+      function initMap() {
+        state.map = L.map("map", {
+          center: [state.currentCoords.lat, state.currentCoords.lng],
+          zoom: 13,
+          zoomControl: false,
+          preferCanvas: true,
+        });
+
+        // Tile providers. OpenStreetMap standard tiles carry the freshest
+        // survey data, so they are the default; the rest are alternates.
+        const lightLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+          maxZoom: 20,
+          detectRetina: true,
+        });
+        const voyagerLayer = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+          subdomains: "abcd",
+          maxZoom: 20,
+          detectRetina: true,
+        });
+        const darkLayer = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+          subdomains: "abcd",
+          maxZoom: 20,
+          detectRetina: true,
+        });
+        const streetLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+          attribution: 'Tiles &copy; <a href="https://www.esri.com/">Esri</a> &mdash; Source: Esri, Maxar, Earthstar Geographics',
+          maxZoom: 19,
+          detectRetina: true,
+        });
+        const satelliteLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+          attribution: 'Tiles &copy; <a href="https://www.esri.com/">Esri</a> &mdash; Source: Esri, Maxar, Earthstar Geographics',
+          maxZoom: 19,
+          detectRetina: true,
+        });
+        const topoLayer = L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)',
+          subdomains: "abc",
+          maxZoom: 17,
+        });
+
+        lightLayer.addTo(state.map);
+        state.currentLayer = lightLayer;
+        state.layers = {
+          light: lightLayer,
+          voyager: voyagerLayer,
+          dark: darkLayer,
+          street: streetLayer,
+          satellite: satelliteLayer,
+          topo: topoLayer,
         };
 
-        // ========== UTILS ==========
-        function showToast(message, type = 'info', duration = 4000) {
-            const container = document.getElementById('toastContainer');
-            const toast = document.createElement('div');
-            toast.className = `toast glass-panel rounded-xl px-4 py-3 flex items-center gap-3 max-w-sm shadow-xl`;
-            const icons = {
-                success: '<i data-lucide="check-circle" class="w-5 h-5 text-green-400"></i>',
-                error: '<i data-lucide="alert-circle" class="w-5 h-5 text-red-400"></i>',
-                warning: '<i data-lucide="alert-triangle" class="w-5 h-5 text-yellow-400"></i>',
-                info: '<i data-lucide="info" class="w-5 h-5 text-blue-400"></i>'
-            };
-            toast.innerHTML = `${icons[type]}<span class="text-sm">${message}</span>`;
-            container.appendChild(toast);
-            lucide.createIcons();
-            setTimeout(() => {
-                toast.style.animation = 'slideIn 0.3s ease-out reverse';
-                setTimeout(() => toast.remove(), 300);
-            }, duration);
-        }
+        // Zoom controls
+        L.control.zoom({ position: "bottomright" }).addTo(state.map);
 
-        function copyToClipboard(text, label = 'Copied') {
-            const fallback = () => {
-                // navigator.clipboard needs a secure context; over plain HTTP on a
-                // LAN address it is undefined, so fall back to a scratch textarea.
-                const scratch = document.createElement('textarea');
-                scratch.value = text;
-                scratch.style.position = 'fixed';
-                scratch.style.opacity = '0';
-                document.body.appendChild(scratch);
-                scratch.select();
-                try {
-                    document.execCommand('copy');
-                    showToast(`${label} copied to clipboard`, 'success');
-                } catch (e) {
-                    showToast(`Could not copy ${label.toLowerCase()}`, 'error');
-                }
-                scratch.remove();
-            };
+        // Custom marker icon
+        const customIcon = L.divIcon({
+          className: "custom-marker",
+          html: '<div class="custom-marker-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></div>',
+          iconSize: [32, 32],
+          iconAnchor: [16, 32],
+          popupAnchor: [0, -32],
+        });
 
-            if (!navigator.clipboard || !window.isSecureContext) {
-                fallback();
-                return;
-            }
-            navigator.clipboard.writeText(text)
-                .then(() => showToast(`${label} copied to clipboard`, 'success'))
-                .catch(fallback);
-        }
+        // Current location marker
+        state.currentMarker = L.marker([state.currentCoords.lat, state.currentCoords.lng], {
+          icon: customIcon,
+          draggable: true,
+          zIndexOffset: 1000,
+        }).addTo(state.map);
 
-        function formatCoords(lat, lng) {
-            return `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-        }
+        state.currentMarker.on("dragend", (e) => {
+          const pos = e.target.getLatLng();
+          updateCoords(pos.lat, pos.lng);
+        });
 
-        function haversineDistance(lat1, lng1, lat2, lng2) {
-            const R = 6371;
-            const dLat = (lat2 - lat1) * Math.PI / 180;
-            const dLng = (lng2 - lng1) * Math.PI / 180;
-            const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) * Math.sin(dLng/2)**2;
-            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-        }
+        state.currentMarker.bindPopup("<b>Current Target</b><br>Drag to move").openPopup();
 
-        // Densified great-circle path, matching what the server actually drives
-        // the device along. Interpolating lat/lng linearly cuts a chord across
-        // the globe and drifts by tens of kilometres on long routes.
-        function greatCirclePoints(start, end, steps = 128) {
-            const toRad = (d) => d * Math.PI / 180;
-            const toDeg = (r) => r * 180 / Math.PI;
-            const phi1 = toRad(start.lat), phi2 = toRad(end.lat);
-            const lambda1 = toRad(start.lng), lambda2 = toRad(end.lng);
+        // Map click for route points
+        state.map.on("click", (e) => handleMapClick(e.latlng));
 
-            const d = 2 * Math.asin(Math.sqrt(
-                Math.sin((phi2 - phi1) / 2) ** 2 +
-                Math.cos(phi1) * Math.cos(phi2) * Math.sin((lambda2 - lambda1) / 2) ** 2
-            ));
-            if (d < 1e-12) return [start, end];
+        // Layer switch
+        document.getElementById("mapLayerSelect").addEventListener("change", (e) => {
+          state.map.removeLayer(state.currentLayer);
+          state.currentLayer = state.layers[e.target.value];
+          state.currentLayer.addTo(state.map);
+        });
 
-            const points = [];
-            for (let i = 0; i <= steps; i++) {
-                const f = i / steps;
-                const a = Math.sin((1 - f) * d) / Math.sin(d);
-                const b = Math.sin(f * d) / Math.sin(d);
-                const x = a * Math.cos(phi1) * Math.cos(lambda1) + b * Math.cos(phi2) * Math.cos(lambda2);
-                const y = a * Math.cos(phi1) * Math.sin(lambda1) + b * Math.cos(phi2) * Math.sin(lambda2);
-                const z = a * Math.sin(phi1) + b * Math.sin(phi2);
-                points.push({
-                    lat: toDeg(Math.atan2(z, Math.sqrt(x * x + y * y))),
-                    lng: toDeg(Math.atan2(y, x))
-                });
-            }
-            return points;
-        }
+        lucide.createIcons();
+      }
 
-        // ========== MAP INIT ==========
-        function initMap() {
-            state.map = L.map('map', {
-                center: [state.currentCoords.lat, state.currentCoords.lng],
-                zoom: 13,
-                zoomControl: false,
-                preferCanvas: true
-            });
+      function handleMapClick(latlng) {
+        const routePanel = document.getElementById("routePanel");
+        const isRouteMode = !routePanel.classList.contains("hidden");
 
-            // Tile providers. OpenStreetMap standard tiles carry the freshest
-            // survey data, so they are the default; the rest are alternates.
-            const lightLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-                maxZoom: 20,
-                detectRetina: true
-            });
-            const voyagerLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-                subdomains: 'abcd',
-                maxZoom: 20,
-                detectRetina: true
-            });
-            const darkLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-                subdomains: 'abcd',
-                maxZoom: 20,
-                detectRetina: true
-            });
-            const streetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-                attribution: 'Tiles &copy; <a href="https://www.esri.com/">Esri</a> &mdash; Source: Esri, Maxar, Earthstar Geographics',
-                maxZoom: 19,
-                detectRetina: true
-            });
-            const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-                attribution: 'Tiles &copy; <a href="https://www.esri.com/">Esri</a> &mdash; Source: Esri, Maxar, Earthstar Geographics',
-                maxZoom: 19,
-                detectRetina: true
-            });
-            const topoLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)',
-                subdomains: 'abc',
-                maxZoom: 17
-            });
-
-            lightLayer.addTo(state.map);
-            state.currentLayer = lightLayer;
-            state.layers = {
-                light: lightLayer,
-                voyager: voyagerLayer,
-                dark: darkLayer,
-                street: streetLayer,
-                satellite: satelliteLayer,
-                topo: topoLayer
-            };
-
-            // Zoom controls
-            L.control.zoom({ position: 'bottomright' }).addTo(state.map);
-
-            // Custom marker icon
-            const customIcon = L.divIcon({
-                className: 'custom-marker',
-                html: '<div class="custom-marker-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></div>',
-                iconSize: [32, 32],
-                iconAnchor: [16, 32],
-                popupAnchor: [0, -32]
-            });
-
-            // Current location marker
-            state.currentMarker = L.marker([state.currentCoords.lat, state.currentCoords.lng], {
-                icon: customIcon,
-                draggable: true,
-                zIndexOffset: 1000
-            }).addTo(state.map);
-
-            state.currentMarker.on('dragend', (e) => {
-                const pos = e.target.getLatLng();
-                updateCoords(pos.lat, pos.lng);
-            });
-
-            state.currentMarker.bindPopup('<b>Current Target</b><br>Drag to move').openPopup();
-
-            // Map click for route points
-            state.map.on('click', (e) => handleMapClick(e.latlng));
-
-            // Layer switch
-            document.getElementById('mapLayerSelect').addEventListener('change', (e) => {
-                state.map.removeLayer(state.currentLayer);
-                state.currentLayer = state.layers[e.target.value];
-                state.currentLayer.addTo(state.map);
-            });
-
-            lucide.createIcons();
-        }
-
-        function handleMapClick(latlng) {
-            const routePanel = document.getElementById('routePanel');
-            const isRouteMode = !routePanel.classList.contains('hidden');
-
-            if (isRouteMode) {
-                if (!state.routeMarkers.start) {
-                    setRoutePoint('start', latlng);
-                } else if (!state.routeMarkers.end) {
-                    setRoutePoint('end', latlng);
-                } else {
-                    // Replace start, shift end to start
-                    setRoutePoint('start', latlng);
-                    state.routeMarkers.end = null;
-                    updateRouteUI();
-                }
-            } else {
-                // Normal mode - update current location
-                updateCoords(latlng.lat, latlng.lng);
-                state.currentMarker.setLatLng(latlng);
-            }
-        }
-
-        function updateCoords(lat, lng) {
-            state.currentCoords = { lat, lng };
-            document.getElementById('latInput').value = lat.toFixed(6);
-            document.getElementById('lngInput').value = lng.toFixed(6);
-            state.currentMarker.getPopup().setContent(`<b>Current Target</b><br>${formatCoords(lat, lng)}`);
-        }
-
-        // ========== ROUTE SIMULATION ==========
-        function setRoutePoint(type, latlng) {
-            const iconHtml = type === 'start'
-                ? '<div class="route-marker route-marker-start"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg></div>'
-                : '<div class="route-marker route-marker-end"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v8M8 12h8"></path></svg></div>';
-
-            const icon = L.divIcon({
-                className: 'custom-marker',
-                html: iconHtml,
-                iconSize: [24, 24],
-                iconAnchor: [12, 12],
-                zIndexOffset: 2000
-            });
-
-            if (state.routeMarkers[type]) {
-                state.map.removeLayer(state.routeMarkers[type]);
-            }
-
-            const marker = L.marker([latlng.lat, latlng.lng], {
-                icon: icon,
-                draggable: true,
-                zIndexOffset: 2000
-            }).addTo(state.map);
-
-            marker.on('dragend', (e) => {
-                const pos = e.target.getLatLng();
-                updateRoutePoint(type, pos);
-            });
-
-            state.routeMarkers[type] = marker;
+        if (isRouteMode) {
+          if (!state.routeMarkers.start) {
+            setRoutePoint("start", latlng);
+          } else if (!state.routeMarkers.end) {
+            setRoutePoint("end", latlng);
+          } else {
+            // Replace start, shift end to start
+            setRoutePoint("start", latlng);
+            state.routeMarkers.end = null;
             updateRouteUI();
+          }
+        } else {
+          // Normal mode - update current location
+          updateCoords(latlng.lat, latlng.lng);
+          state.currentMarker.setLatLng(latlng);
+        }
+      }
+
+      function updateCoords(lat, lng) {
+        state.currentCoords = { lat, lng };
+        document.getElementById("latInput").value = lat.toFixed(6);
+        document.getElementById("lngInput").value = lng.toFixed(6);
+        state.currentMarker.getPopup().setContent(`<b>Current Target</b><br>${formatCoords(lat, lng)}`);
+      }
+
+      // ========== ROUTE SIMULATION ==========
+      function setRoutePoint(type, latlng) {
+        const iconHtml =
+          type === "start"
+            ? '<div class="route-marker route-marker-start"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg></div>'
+            : '<div class="route-marker route-marker-end"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v8M8 12h8"></path></svg></div>';
+
+        const icon = L.divIcon({
+          className: "custom-marker",
+          html: iconHtml,
+          iconSize: [24, 24],
+          iconAnchor: [12, 12],
+          zIndexOffset: 2000,
+        });
+
+        if (state.routeMarkers[type]) {
+          state.map.removeLayer(state.routeMarkers[type]);
         }
 
-        function updateRoutePoint(type, latlng) {
-            const input = document.getElementById(type === 'start' ? 'routeStart' : 'routeEnd');
-            input.value = formatCoords(latlng.lat, latlng.lng);
-            state.routeMarkers[type].setLatLng(latlng);
-            updateRouteLine();
+        const marker = L.marker([latlng.lat, latlng.lng], {
+          icon: icon,
+          draggable: true,
+          zIndexOffset: 2000,
+        }).addTo(state.map);
+
+        marker.on("dragend", (e) => {
+          const pos = e.target.getLatLng();
+          updateRoutePoint(type, pos);
+        });
+
+        state.routeMarkers[type] = marker;
+        updateRouteUI();
+      }
+
+      function updateRoutePoint(type, latlng) {
+        const input = document.getElementById(type === "start" ? "routeStart" : "routeEnd");
+        input.value = formatCoords(latlng.lat, latlng.lng);
+        state.routeMarkers[type].setLatLng(latlng);
+        updateRouteLine();
+      }
+
+      function updateRouteUI() {
+        const startInput = document.getElementById("routeStart");
+        const endInput = document.getElementById("routeEnd");
+        const playBtn = document.getElementById("routePlay");
+
+        if (state.routeMarkers.start) {
+          const pos = state.routeMarkers.start.getLatLng();
+          startInput.value = formatCoords(pos.lat, pos.lng);
+        } else {
+          startInput.value = "";
         }
 
-        function updateRouteUI() {
-            const startInput = document.getElementById('routeStart');
-            const endInput = document.getElementById('routeEnd');
-            const playBtn = document.getElementById('routePlay');
-
-            if (state.routeMarkers.start) {
-                const pos = state.routeMarkers.start.getLatLng();
-                startInput.value = formatCoords(pos.lat, pos.lng);
-            } else {
-                startInput.value = '';
-            }
-
-            if (state.routeMarkers.end) {
-                const pos = state.routeMarkers.end.getLatLng();
-                endInput.value = formatCoords(pos.lat, pos.lng);
-            } else {
-                endInput.value = '';
-            }
-
-            playBtn.disabled = !(state.routeMarkers.start && state.routeMarkers.end);
-            updateRouteLine();
+        if (state.routeMarkers.end) {
+          const pos = state.routeMarkers.end.getLatLng();
+          endInput.value = formatCoords(pos.lat, pos.lng);
+        } else {
+          endInput.value = "";
         }
 
-        function updateRouteLine() {
-            if (state.routeLine) {
-                state.map.removeLayer(state.routeLine);
-                state.routeLine = null;
-            }
+        playBtn.disabled = !(state.routeMarkers.start && state.routeMarkers.end);
+        updateRouteLine();
+      }
 
-            if (state.routeMarkers.start && state.routeMarkers.end) {
-                const start = state.routeMarkers.start.getLatLng();
-                const end = state.routeMarkers.end.getLatLng();
-                const path = greatCirclePoints(start, end).map(p => [p.lat, p.lng]);
-
-                state.routeLine = L.polyline(path, {
-                    className: 'route-line',
-                    color: '#0ea5e9',
-                    weight: 3,
-                    dashArray: '8, 4',
-                    opacity: 0.8
-                }).addTo(state.map);
-
-                const distance = haversineDistance(start.lat, start.lng, end.lat, end.lng);
-                document.getElementById('routeDistance').textContent = `${distance.toFixed(2)} km`;
-            }
+      function updateRouteLine() {
+        if (state.routeLine) {
+          state.map.removeLayer(state.routeLine);
+          state.routeLine = null;
         }
 
-        // The route is replayed server side so the device receives a smooth
-        // stream of points at the right cadence, instead of one HTTP POST per
-        // point from a browser timer.
-        function startRouteSimulation() {
-            if (!state.routeMarkers.start || !state.routeMarkers.end) return;
+        if (state.routeMarkers.start && state.routeMarkers.end) {
+          const start = state.routeMarkers.start.getLatLng();
+          const end = state.routeMarkers.end.getLatLng();
+          const path = greatCirclePoints(start, end).map((p) => [p.lat, p.lng]);
 
-            const start = state.routeMarkers.start.getLatLng();
-            const end = state.routeMarkers.end.getLatLng();
-            const speedKmh = parseFloat(document.getElementById('routeSpeed').value);
-            const distance = haversineDistance(start.lat, start.lng, end.lat, end.lng);
-            const durationMinutes = (distance / speedKmh) * 60;
+          state.routeLine = L.polyline(path, {
+            className: "route-line",
+            color: "#0ea5e9",
+            weight: 3,
+            dashArray: "8, 4",
+            opacity: 0.8,
+          }).addTo(state.map);
 
-            state.routeAnimation.running = true;
-            state.routeAnimation.paused = false;
-            state.routeAnimation.progress = 0;
-            state.routeAnimation.startTime = Date.now();
-            state.routeAnimation.durationMs = durationMinutes * 60 * 1000;
-            state.routeAnimation.totalSteps = 0;
-            state.routeAnimation.currentStep = 0;
-            state.routeJobId = null;
+          const distance = haversineDistance(start.lat, start.lng, end.lat, end.lng);
+          document.getElementById("routeDistance").textContent = `${distance.toFixed(2)} km`;
+        }
+      }
 
-            updateRouteControls(true);
-            document.getElementById('routeDistance').textContent = `${distance.toFixed(2)} km`;
-            document.getElementById('routeETA').textContent = `${Math.round(durationMinutes)} min`;
-            document.getElementById('routeSpeedDisplay').textContent = `${speedKmh} km/h`;
-            document.getElementById('routeProgressBar').style.width = '0%';
-            document.getElementById('routeProgressText').textContent = '0%';
+      // The route is replayed server side so the device receives a smooth
+      // stream of points at the right cadence, instead of one HTTP POST per
+      // point from a browser timer.
+      function startRouteSimulation() {
+        if (!state.routeMarkers.start || !state.routeMarkers.end) return;
 
-            fetch('/api/route/play', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    start: { lat: start.lat, lng: start.lng },
-                    end: { lat: end.lat, lng: end.lng },
-                    speed_kmh: speedKmh,
-                    udid: state.deviceUdid
-                })
+        const start = state.routeMarkers.start.getLatLng();
+        const end = state.routeMarkers.end.getLatLng();
+        const speedKmh = parseFloat(document.getElementById("routeSpeed").value);
+        const distance = haversineDistance(start.lat, start.lng, end.lat, end.lng);
+        const durationMinutes = (distance / speedKmh) * 60;
+
+        state.routeAnimation.running = true;
+        state.routeAnimation.paused = false;
+        state.routeAnimation.progress = 0;
+        state.routeAnimation.startTime = Date.now();
+        state.routeAnimation.durationMs = durationMinutes * 60 * 1000;
+        state.routeAnimation.totalSteps = 0;
+        state.routeAnimation.currentStep = 0;
+        state.routeJobId = null;
+
+        updateRouteControls(true);
+        document.getElementById("routeDistance").textContent = `${distance.toFixed(2)} km`;
+        document.getElementById("routeETA").textContent = `${Math.round(durationMinutes)} min`;
+        document.getElementById("routeSpeedDisplay").textContent = `${speedKmh} km/h`;
+        document.getElementById("routeProgressBar").style.width = "0%";
+        document.getElementById("routeProgressText").textContent = "0%";
+
+        fetch("/api/route/play", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            start: { lat: start.lat, lng: start.lng },
+            end: { lat: end.lat, lng: end.lng },
+            speed_kmh: speedKmh,
+            udid: state.deviceUdid,
+          }),
+        })
+          .then((r) => r.json())
+          .then((data) => {
+            if (!data.success) throw new Error(data.error || "Could not start route");
+            state.routeJobId = data.job.id;
+            showToast("Route simulation started", "success");
+          })
+          .catch((e) => {
+            stopRouteSimulation(false);
+            showToast("Route failed: " + e.message, "error");
+          });
+      }
+
+      function pauseRouteSimulation() {
+        if (!state.routeJobId) return;
+        const paused = !state.routeAnimation.paused;
+        state.routeAnimation.paused = paused;
+        fetch(`/api/job/${state.routeJobId}/pause`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ paused }),
+        }).catch(() => {});
+        const pauseBtn = document.getElementById("routePause");
+        pauseBtn.innerHTML = paused ? '<i data-lucide="play" class="w-3.5 h-3.5"></i><span>Resume</span>' : '<i data-lucide="pause" class="w-3.5 h-3.5"></i><span>Pause</span>';
+        lucide.createIcons();
+        showToast(paused ? "Simulation paused" : "Simulation resumed", "info");
+      }
+
+      function stopRouteSimulation(notify = true) {
+        if (state.routeJobId) {
+          fetch(`/api/job/${state.routeJobId}/cancel`, { method: "POST" }).catch(() => {});
+          state.routeJobId = null;
+        }
+        state.routeAnimation.running = false;
+        state.routeAnimation.paused = false;
+        updateRouteControls(false);
+        if (notify) showToast("Route simulation stopped", "info");
+      }
+
+      function updateRouteProgress(job) {
+        const pct = Math.round((job.progress || 0) * 100);
+        document.getElementById("routeProgressBar").style.width = `${pct}%`;
+        document.getElementById("routeProgressText").textContent = `${pct}%`;
+        if (job.lat != null && job.lng != null) {
+          state.currentMarker.setLatLng([job.lat, job.lng]);
+          updateCoords(job.lat, job.lng);
+        }
+      }
+
+      function updateRouteControls(running) {
+        const playBtn = document.getElementById("routePlay");
+        const pauseBtn = document.getElementById("routePause");
+        const stopBtn = document.getElementById("routeStop");
+        const speedSelect = document.getElementById("routeSpeed");
+
+        playBtn.disabled = running;
+        pauseBtn.disabled = !running;
+        stopBtn.disabled = !running;
+        speedSelect.disabled = running;
+
+        if (running) {
+          playBtn.innerHTML = '<i data-lucide="play" class="w-3.5 h-3.5"></i><span>Running...</span>';
+        } else {
+          playBtn.innerHTML = '<i data-lucide="play" class="w-3.5 h-3.5"></i><span>Start</span>';
+          pauseBtn.innerHTML = '<i data-lucide="pause" class="w-3.5 h-3.5"></i><span>Pause</span>';
+        }
+        lucide.createIcons();
+      }
+
+      function clearRoute() {
+        stopRouteSimulation();
+        if (state.routeMarkers.start) {
+          state.map.removeLayer(state.routeMarkers.start);
+          state.routeMarkers.start = null;
+        }
+        if (state.routeMarkers.end) {
+          state.map.removeLayer(state.routeMarkers.end);
+          state.routeMarkers.end = null;
+        }
+        if (state.routeLine) {
+          state.map.removeLayer(state.routeLine);
+          state.routeLine = null;
+        }
+        document.getElementById("routeStart").value = "";
+        document.getElementById("routeEnd").value = "";
+        document.getElementById("routeProgressBar").style.width = "0%";
+        document.getElementById("routeProgressText").textContent = "0%";
+        document.getElementById("routeDistance").textContent = "0 km";
+        document.getElementById("routeETA").textContent = "0 min";
+        document.getElementById("routeSpeedDisplay").textContent = "0 km/h";
+        updateRouteControls(false);
+      }
+
+      // ========== SEARCH ==========
+      let searchDebounce = null;
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        clearTimeout(searchDebounce);
+        const query = e.target.value.trim();
+        document.getElementById("clearSearch").classList.toggle("hidden", !query);
+
+        if (query.length < 3) {
+          document.getElementById("searchResults").classList.add("hidden");
+          return;
+        }
+
+        searchDebounce = setTimeout(() => {
+          fetch(`/api/search-location?q=${encodeURIComponent(query)}`)
+            .then(async (r) => {
+              if (!r.ok) {
+                const errorText = await r.text();
+                throw new Error(`Server error (${r.status}): ${errorText || "Unknown error"}`);
+              }
+              const text = await r.text();
+              if (!text.trim()) {
+                throw new Error("Empty response from server");
+              }
+              try {
+                return JSON.parse(text);
+              } catch (e) {
+                throw new Error(`Invalid JSON response: ${text.substring(0, 200)}`);
+              }
             })
-                .then(r => r.json())
-                .then(data => {
-                    if (!data.success) throw new Error(data.error || 'Could not start route');
-                    state.routeJobId = data.job.id;
-                    showToast('Route simulation started', 'success');
-                })
-                .catch(e => {
-                    stopRouteSimulation(false);
-                    showToast('Route failed: ' + e.message, 'error');
-                });
-        }
-
-        function pauseRouteSimulation() {
-            if (!state.routeJobId) return;
-            const paused = !state.routeAnimation.paused;
-            state.routeAnimation.paused = paused;
-            fetch(`/api/job/${state.routeJobId}/pause`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ paused })
-            }).catch(() => {});
-            const pauseBtn = document.getElementById('routePause');
-            pauseBtn.innerHTML = paused
-                ? '<i data-lucide="play" class="w-4 h-4"></i><span>Resume</span>'
-                : '<i data-lucide="pause" class="w-4 h-4"></i><span>Pause</span>';
-            lucide.createIcons();
-            showToast(paused ? 'Simulation paused' : 'Simulation resumed', 'info');
-        }
-
-        function stopRouteSimulation(notify = true) {
-            if (state.routeJobId) {
-                fetch(`/api/job/${state.routeJobId}/cancel`, { method: 'POST' }).catch(() => {});
-                state.routeJobId = null;
-            }
-            state.routeAnimation.running = false;
-            state.routeAnimation.paused = false;
-            updateRouteControls(false);
-            if (notify) showToast('Route simulation stopped', 'info');
-        }
-
-        function updateRouteProgress(job) {
-            const pct = Math.round((job.progress || 0) * 100);
-            document.getElementById('routeProgressBar').style.width = `${pct}%`;
-            document.getElementById('routeProgressText').textContent = `${pct}%`;
-            if (job.lat != null && job.lng != null) {
-                state.currentMarker.setLatLng([job.lat, job.lng]);
-                updateCoords(job.lat, job.lng);
-            }
-        }
-
-        function updateRouteControls(running) {
-            const playBtn = document.getElementById('routePlay');
-            const pauseBtn = document.getElementById('routePause');
-            const stopBtn = document.getElementById('routeStop');
-            const speedSelect = document.getElementById('routeSpeed');
-
-            playBtn.disabled = running;
-            pauseBtn.disabled = !running;
-            stopBtn.disabled = !running;
-            speedSelect.disabled = running;
-
-            if (running) {
-                playBtn.innerHTML = '<i data-lucide="play" class="w-4 h-4"></i><span>Running...</span>';
-            } else {
-                playBtn.innerHTML = '<i data-lucide="play" class="w-4 h-4"></i><span>Start Simulation</span>';
-                pauseBtn.innerHTML = '<i data-lucide="pause" class="w-4 h-4"></i><span>Pause</span>';
-            }
-            lucide.createIcons();
-        }
-
-        function clearRoute() {
-            stopRouteSimulation();
-            if (state.routeMarkers.start) {
-                state.map.removeLayer(state.routeMarkers.start);
-                state.routeMarkers.start = null;
-            }
-            if (state.routeMarkers.end) {
-                state.map.removeLayer(state.routeMarkers.end);
-                state.routeMarkers.end = null;
-            }
-            if (state.routeLine) {
-                state.map.removeLayer(state.routeLine);
-                state.routeLine = null;
-            }
-            document.getElementById('routeStart').value = '';
-            document.getElementById('routeEnd').value = '';
-            document.getElementById('routeProgressBar').style.width = '0%';
-            document.getElementById('routeProgressText').textContent = '0%';
-            document.getElementById('routeDistance').textContent = '0 km';
-            document.getElementById('routeETA').textContent = '0 min';
-            document.getElementById('routeSpeedDisplay').textContent = '0 km/h';
-            updateRouteControls(false);
-        }
-
-        // ========== SEARCH ==========
-        let searchDebounce = null;
-        document.getElementById('searchInput').addEventListener('input', (e) => {
-            clearTimeout(searchDebounce);
-            const query = e.target.value.trim();
-            document.getElementById('clearSearch').classList.toggle('hidden', !query);
-
-            if (query.length < 3) {
-                document.getElementById('searchResults').classList.add('hidden');
+            .then((data) => {
+              const resultsDiv = document.getElementById("searchResults");
+              if (!data.results.length) {
+                resultsDiv.innerHTML = '<div class="px-3 py-2.5 text-center text-surface-400 text-xs">No results found</div>';
+                resultsDiv.classList.remove("hidden");
                 return;
-            }
-
-            searchDebounce = setTimeout(() => {
-                fetch(`/api/search-location?q=${encodeURIComponent(query)}`)
-                    .then(async r => {
-                        if (!r.ok) {
-                            const errorText = await r.text();
-                            throw new Error(`Server error (${r.status}): ${errorText || 'Unknown error'}`);
-                        }
-                        const text = await r.text();
-                        if (!text.trim()) {
-                            throw new Error('Empty response from server');
-                        }
-                        try {
-                            return JSON.parse(text);
-                        } catch (e) {
-                            throw new Error(`Invalid JSON response: ${text.substring(0, 200)}`);
-                        }
-                    })
-                    .then(data => {
-                        const resultsDiv = document.getElementById('searchResults');
-                        if (!data.results.length) {
-                            resultsDiv.innerHTML = '<div class="px-3 py-2 text-center text-surface-500 text-sm">No results found</div>';
-                            resultsDiv.classList.remove('hidden');
-                            return;
-                        }
-                        resultsDiv.innerHTML = data.results.map(r => `
-                            <button class="search-result-item w-full text-left px-3 py-2.5 rounded-xl flex items-center gap-3 hover:bg-primary-500/10 transition-colors" data-lat="${r.lat}" data-lng="${r.lng}">
-                                <div class="w-8 h-8 rounded-lg bg-primary-500/20 flex items-center justify-center flex-shrink-0">
-                                    <i data-lucide="map-pin" class="w-4 h-4 text-primary-400"></i>
+              }
+              resultsDiv.innerHTML = data.results
+                .map(
+                  (r) => `
+                            <button class="search-result-item w-full text-left px-2.5 py-2 flex items-center gap-2.5 hover:bg-primary-500/10 transition-colors" data-lat="${r.lat}" data-lng="${r.lng}">
+                                <div class="w-7 h-7 rounded-lg bg-primary-500/20 flex items-center justify-center flex-shrink-0">
+                                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-primary-400"></i>
                                 </div>
                                 <div class="flex-1 min-w-0">
-                                    <div class="text-sm font-medium text-surface-100 truncate">${r.display_name.split(',')[0]}</div>
-                                    <div class="text-xs text-surface-500 truncate">${r.display_name}</div>
+                                    <div class="text-[12px] font-medium text-surface-100 truncate">${r.display_name.split(",")[0]}</div>
+                                    <div class="text-[10.5px] text-surface-400 truncate">${r.display_name}</div>
                                 </div>
-                                <i data-lucide="navigation-2" class="w-4 h-4 text-surface-500"></i>
+                                <i data-lucide="navigation-2" class="w-3.5 h-3.5 text-surface-500 shrink-0"></i>
                             </button>
-                        `).join('');
-                        resultsDiv.classList.remove('hidden');
-                        lucide.createIcons();
+                        `,
+                )
+                .join("");
+              resultsDiv.classList.remove("hidden");
+              lucide.createIcons();
 
-                        resultsDiv.querySelectorAll('.search-result-item').forEach(btn => {
-                            btn.addEventListener('click', () => {
-                                const lat = parseFloat(btn.dataset.lat);
-                                const lng = parseFloat(btn.dataset.lng);
-                                selectSearchResult(lat, lng);
-                            });
-                        });
-                    })
-                    .catch(e => {
-                        console.error('Search error:', e);
-                        const resultsDiv = document.getElementById('searchResults');
-                        resultsDiv.innerHTML = `<div class="px-3 py-2 text-center text-red-400 text-sm">Search failed: ${e.message}</div>`;
-                        resultsDiv.classList.remove('hidden');
-                    });
-            }, 250);
-        });
+              resultsDiv.querySelectorAll(".search-result-item").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                  const lat = parseFloat(btn.dataset.lat);
+                  const lng = parseFloat(btn.dataset.lng);
+                  selectSearchResult(lat, lng);
+                });
+              });
+            })
+            .catch((e) => {
+              console.error("Search error:", e);
+              const resultsDiv = document.getElementById("searchResults");
+              resultsDiv.innerHTML = `<div class="px-3 py-2 text-center text-red-400 text-sm">Search failed: ${e.message}</div>`;
+              resultsDiv.classList.remove("hidden");
+            });
+        }, 250);
+      });
 
-        document.getElementById('clearSearch').addEventListener('click', () => {
-            document.getElementById('searchInput').value = '';
-            document.getElementById('searchResults').classList.add('hidden');
-            document.getElementById('clearSearch').classList.add('hidden');
-        });
+      document.getElementById("clearSearch").addEventListener("click", () => {
+        document.getElementById("searchInput").value = "";
+        document.getElementById("searchResults").classList.add("hidden");
+        document.getElementById("clearSearch").classList.add("hidden");
+      });
 
-        function selectSearchResult(lat, lng) {
-            const routePanel = document.getElementById('routePanel');
-            const isRouteMode = !routePanel.classList.contains('hidden');
+      function selectSearchResult(lat, lng) {
+        const routePanel = document.getElementById("routePanel");
+        const isRouteMode = !routePanel.classList.contains("hidden");
 
-            if (isRouteMode) {
-                if (!state.routeMarkers.start) {
-                    setRoutePoint('start', { lat, lng });
-                } else if (!state.routeMarkers.end) {
-                    setRoutePoint('end', { lat, lng });
-                }
-            } else {
-                updateCoords(lat, lng);
-                state.currentMarker.setLatLng([lat, lng]);
-                state.map.setView([lat, lng], 15);
-            }
-
-            document.getElementById('searchInput').value = '';
-            document.getElementById('searchResults').classList.add('hidden');
-            document.getElementById('clearSearch').classList.add('hidden');
+        if (isRouteMode) {
+          if (!state.routeMarkers.start) {
+            setRoutePoint("start", { lat, lng });
+          } else if (!state.routeMarkers.end) {
+            setRoutePoint("end", { lat, lng });
+          }
+        } else {
+          updateCoords(lat, lng);
+          state.currentMarker.setLatLng([lat, lng]);
+          state.map.setView([lat, lng], 15);
         }
 
-        // ========== FAVORITES ==========
-        function saveFavorites() {
-            localStorage.setItem('mygeosim_favorites', JSON.stringify(state.favorites));
-        }
+        document.getElementById("searchInput").value = "";
+        document.getElementById("searchResults").classList.add("hidden");
+        document.getElementById("clearSearch").classList.add("hidden");
+      }
 
-        function renderFavorites() {
-            const list = document.getElementById('favoritesList');
-            if (!state.favorites.length) {
-                list.innerHTML = '<div class="text-center text-surface-500 py-8 text-sm">No favorites saved yet</div>';
-                return;
-            }
-            list.innerHTML = state.favorites.map((fav, idx) => `
-                <button class="favorite-item w-full text-left px-3 py-2.5 rounded-xl flex items-center gap-3 hover:bg-white/5 transition-colors" data-index="${idx}">
-                    <div class="w-8 h-8 rounded-lg bg-primary-500/20 flex items-center justify-center flex-shrink-0">
-                        <i data-lucide="star" class="w-4 h-4 text-yellow-400"></i>
+      // ========== FAVORITES ==========
+      function saveFavorites() {
+        localStorage.setItem("mygeosim_favorites", JSON.stringify(state.favorites));
+      }
+
+      function renderFavorites() {
+        const list = document.getElementById("favoritesList");
+        if (!state.favorites.length) {
+          list.innerHTML = '<div class="text-center text-surface-500 py-6 text-[11.5px]">No favorites saved yet</div>';
+          return;
+        }
+        list.innerHTML = state.favorites
+          .map(
+            (fav, idx) => `
+                <div class="favorite-item group w-full px-2 py-1.5 rounded-lg flex items-center gap-2 hover:bg-white/5 transition-colors" data-index="${idx}">
+                    <div class="w-6 h-6 rounded-md bg-primary-500/20 flex items-center justify-center flex-shrink-0">
+                        <i data-lucide="star" class="w-3 h-3 text-yellow-400"></i>
                     </div>
                     <div class="flex-1 min-w-0">
-                        <div class="text-sm font-medium text-surface-100 truncate">${fav.name}</div>
-                        <div class="text-xs text-surface-500 font-mono">${formatCoords(fav.lat, fav.lng)}</div>
+                        <div class="text-[11.5px] font-medium text-surface-100 truncate">${fav.name}</div>
+                        <div class="text-[10px] text-surface-400 font-mono truncate">${formatCoords(fav.lat, fav.lng)}</div>
                     </div>
-                    <div class="flex items-center gap-1">
-                        <button class="fav-use p-1.5 rounded-lg hover:bg-white/10 transition-colors" data-index="${idx}" title="Use location">
-                            <i data-lucide="map-pin" class="w-4 h-4"></i>
+                    <div class="flex items-center gap-0.5 shrink-0">
+                        <button class="fav-use icon-btn !w-6 !h-6" data-index="${idx}" title="Use location">
+                            <i data-lucide="map-pin" class="w-3 h-3"></i>
                         </button>
-                        <button class="fav-route p-1.5 rounded-lg hover:bg-white/10 transition-colors" data-index="${idx}" title="Set as route start">
-                            <i data-lucide="navigation" class="w-4 h-4"></i>
+                        <button class="fav-route icon-btn !w-6 !h-6" data-index="${idx}" title="Set as route start">
+                            <i data-lucide="navigation" class="w-3 h-3"></i>
                         </button>
-                        <button class="fav-delete p-1.5 rounded-lg hover:bg-red-500/20 transition-colors" data-index="${idx}" title="Delete">
-                            <i data-lucide="trash-2" class="w-4 h-4 text-red-400"></i>
+                        <button class="fav-delete icon-btn !w-6 !h-6 hover:!bg-red-500/20 hover:!text-red-300" data-index="${idx}" title="Delete">
+                            <i data-lucide="trash-2" class="w-3 h-3"></i>
                         </button>
                     </div>
-                </button>
-            `).join('');
-            lucide.createIcons();
+                </div>
+            `,
+          )
+          .join("");
+        lucide.createIcons();
 
-            list.querySelectorAll('.fav-use').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const fav = state.favorites[btn.dataset.index];
-                    updateCoords(fav.lat, fav.lng);
-                    state.currentMarker.setLatLng([fav.lat, fav.lng]);
-                    state.map.setView([fav.lat, fav.lng], 15);
-                    showToast(`Loaded ${fav.name}`, 'success');
-                    toggleFavoritesPanel(false);
-                });
-            });
+        list.querySelectorAll(".fav-use").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const fav = state.favorites[btn.dataset.index];
+            updateCoords(fav.lat, fav.lng);
+            state.currentMarker.setLatLng([fav.lat, fav.lng]);
+            state.map.setView([fav.lat, fav.lng], 15);
+            showToast(`Loaded ${fav.name}`, "success");
+            toggleFavoritesPanel(false);
+          });
+        });
 
-            list.querySelectorAll('.fav-route').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const fav = state.favorites[btn.dataset.index];
-                    if (!document.getElementById('routePanel').classList.contains('hidden')) {
-                        setRoutePoint('start', { lat: fav.lat, lng: fav.lng });
-                    }
-                    showToast(`Set ${fav.name} as route start`, 'info');
-                });
-            });
+        list.querySelectorAll(".fav-route").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const fav = state.favorites[btn.dataset.index];
+            if (!document.getElementById("routePanel").classList.contains("hidden")) {
+              setRoutePoint("start", { lat: fav.lat, lng: fav.lng });
+            }
+            showToast(`Set ${fav.name} as route start`, "info");
+          });
+        });
 
-            list.querySelectorAll('.fav-delete').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    state.favorites.splice(btn.dataset.index, 1);
-                    saveFavorites();
-                    renderFavorites();
-                    showToast('Favorite deleted', 'info');
-                });
-            });
+        list.querySelectorAll(".fav-delete").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            state.favorites.splice(btn.dataset.index, 1);
+            saveFavorites();
+            renderFavorites();
+            showToast("Favorite deleted", "info");
+          });
+        });
+      }
+
+      function toggleFavoritesPanel(force) {
+        const panel = document.getElementById("favoritesPanel");
+        const routePanel = document.getElementById("routePanel");
+        const isHidden = panel.classList.contains("hidden");
+        const show = force !== undefined ? force : isHidden;
+
+        if (show) {
+          panel.classList.remove("hidden");
+          routePanel.classList.add("hidden");
+          renderFavorites();
+        } else {
+          panel.classList.add("hidden");
         }
+      }
 
-        function toggleFavoritesPanel(force) {
-            const panel = document.getElementById('favoritesPanel');
-            const routePanel = document.getElementById('routePanel');
-            const isHidden = panel.classList.contains('hidden');
-            const show = force !== undefined ? force : isHidden;
+      document.getElementById("saveFavorite").addEventListener("click", () => {
+        const name = prompt("Enter a name for this location:", `Location ${state.favorites.length + 1}`);
+        if (name) {
+          state.favorites.push({
+            name,
+            lat: state.currentCoords.lat,
+            lng: state.currentCoords.lng,
+          });
+          saveFavorites();
+          showToast(`Saved "${name}" to favorites`, "success");
+        }
+      });
 
-            if (show) {
-                panel.classList.remove('hidden');
-                routePanel.classList.add('hidden');
-                renderFavorites();
+      document.getElementById("toggleFavorites").addEventListener("click", () => toggleFavoritesPanel());
+
+      document.getElementById("closeFavoritesPanel").addEventListener("click", () => toggleFavoritesPanel(false));
+
+      // ========== ROUTE PANEL TOGGLE ==========
+      document.getElementById("closeRoutePanel").addEventListener("click", () => {
+        document.getElementById("routePanel").classList.add("hidden");
+        clearRoute();
+      });
+
+      document.getElementById("clearRouteStart").addEventListener("click", () => {
+        if (state.routeMarkers.start) {
+          state.map.removeLayer(state.routeMarkers.start);
+          state.routeMarkers.start = null;
+        }
+        updateRouteUI();
+      });
+
+      document.getElementById("clearRouteEnd").addEventListener("click", () => {
+        if (state.routeMarkers.end) {
+          state.map.removeLayer(state.routeMarkers.end);
+          state.routeMarkers.end = null;
+        }
+        updateRouteUI();
+      });
+
+      document.getElementById("routePlay").addEventListener("click", startRouteSimulation);
+      document.getElementById("routePause").addEventListener("click", pauseRouteSimulation);
+      document.getElementById("routeStop").addEventListener("click", () => stopRouteSimulation());
+
+      // ========== GPX ==========
+      document.getElementById("gpxUpload").addEventListener("click", () => {
+        document.getElementById("gpxFile").click();
+      });
+      document.getElementById("gpxFile").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (file) uploadGpx(file);
+      });
+      document.getElementById("gpxPlay").addEventListener("click", playGpx);
+      document.getElementById("gpxStop").addEventListener("click", stopGpx);
+
+      // ========== DEVICE SELECTOR ==========
+      document.getElementById("deviceSelect").addEventListener("change", (e) => {
+        state.deviceUdid = e.target.value;
+        localStorage.setItem("mygeosim_device", state.deviceUdid);
+        checkDeviceReadiness();
+      });
+
+      // ========== DEVICE API ==========
+      async function checkDeviceReadiness(silent = false) {
+        if (!silent) showToast("Checking iPhone readiness...", "info");
+        try {
+          const resp = await fetch("/api/check-device", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ udid: state.deviceUdid }),
+          });
+          if (!resp.ok) {
+            const errorText = await resp.text();
+            throw new Error(`Server error (${resp.status}): ${errorText || "Unknown error"}`);
+          }
+          const text = await resp.text();
+          if (!text.trim()) {
+            throw new Error("Empty response from server");
+          }
+          let data;
+          try {
+            data = JSON.parse(text);
+          } catch (e) {
+            throw new Error(`Invalid JSON response: ${text.substring(0, 200)}`);
+          }
+          updateStatusUI(data);
+          if (!silent) {
+            if (data.success) {
+              showToast("iPhone is ready for GPS simulation!", "success");
             } else {
-                panel.classList.add('hidden');
+              showToast(data.error || "iPhone not ready. Check status panel.", "warning");
             }
+          }
+        } catch (e) {
+          if (!silent) showToast("Failed to check device: " + e.message, "error");
+          else console.warn("Device check failed:", e);
+        }
+      }
+
+      // ========== DEVICE DISCOVERY ==========
+      function renderDeviceSelect(devices) {
+        const key = (devices || []).map((d) => d.udid).join(",");
+        if (key === state.deviceKey) return;
+        state.deviceKey = key;
+
+        const select = document.getElementById("deviceSelect");
+        const previous = state.deviceUdid;
+        select.innerHTML = "";
+
+        if (!devices.length) {
+          select.innerHTML = '<option value="">No device</option>';
+          document.getElementById("statusUsb").className = "status-dot disconnected";
+          document.getElementById("statusUsbText").textContent = "No device";
+          state.deviceUdid = "";
+          localStorage.removeItem("mygeosim_device");
+          return;
         }
 
-        document.getElementById('saveFavorite').addEventListener('click', () => {
-            const name = prompt('Enter a name for this location:', `Location ${state.favorites.length + 1}`);
-            if (name) {
-                state.favorites.push({
-                    name,
-                    lat: state.currentCoords.lat,
-                    lng: state.currentCoords.lng
-                });
-                saveFavorites();
-                showToast(`Saved "${name}" to favorites`, 'success');
-            }
+        document.getElementById("statusUsb").className = "status-dot connected";
+        document.getElementById("statusUsbText").textContent = "Connected";
+        for (const d of devices) {
+          const opt = document.createElement("option");
+          opt.value = d.udid;
+          opt.textContent = d.udid.slice(-8);
+          select.appendChild(opt);
+        }
+        if (devices.some((d) => d.udid === previous)) {
+          select.value = previous;
+        } else {
+          select.value = devices[0].udid;
+        }
+        state.deviceUdid = select.value;
+        localStorage.setItem("mygeosim_device", state.deviceUdid);
+        checkDeviceReadiness(true);
+      }
+
+      async function refreshDevices() {
+        try {
+          const resp = await fetch("/api/devices");
+          const data = await resp.json();
+          if (!data.success) throw new Error(data.error || "device list failed");
+          renderDeviceSelect(data.devices || []);
+        } catch (e) {
+          document.getElementById("statusUsb").className = "status-dot disconnected";
+          document.getElementById("statusUsbText").textContent = "Unavailable";
+        }
+      }
+
+      // ========== LIVE EVENTS ==========
+      function connectEvents() {
+        if (state.events) state.events.close();
+        const source = new EventSource("/api/events");
+        state.events = source;
+
+        source.onmessage = (event) => {
+          let payload;
+          try {
+            payload = JSON.parse(event.data);
+          } catch (e) {
+            return;
+          }
+          handleEventPayload(payload);
+        };
+        source.onerror = () => {
+          document.getElementById("statusUsb").className = "status-dot warning";
+          document.getElementById("statusUsbText").textContent = "Reconnecting...";
+        };
+      }
+
+      function handleEventPayload(payload) {
+        if (payload.devices) renderDeviceSelect(payload.devices);
+
+        const jobs = payload.jobs || [];
+        for (const job of jobs) {
+          if (job.kind === "route" && job.id === state.routeJobId) {
+            updateRouteProgress(job);
+          } else if (job.kind === "gpx" && job.id === state.gpx.jobId) {
+            updateGpxProgress(job);
+          }
+        }
+
+        // A job that vanished from the active list has finished -- but it may
+        // have failed, so read its final status before reporting success.
+        if (state.routeJobId && !jobs.some((j) => j.id === state.routeJobId)) {
+          const jobId = state.routeJobId;
+          state.routeJobId = null;
+          finishRouteJob(jobId);
+        }
+        if (state.gpx.jobId && !jobs.some((j) => j.id === state.gpx.jobId)) {
+          const jobId = state.gpx.jobId;
+          state.gpx.jobId = null;
+          finishGpxJob(jobId);
+        }
+      }
+
+      async function finalJobStatus(jobId) {
+        try {
+          const resp = await fetch(`/api/job/${jobId}`);
+          const data = await resp.json();
+          return data.job || null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      async function finishRouteJob(jobId) {
+        const job = await finalJobStatus(jobId);
+        state.routeAnimation.running = false;
+        state.routeAnimation.paused = false;
+        updateRouteControls(false);
+        if (job && job.status === "error") {
+          showToast("Route failed: " + (job.error || "unknown error"), "error");
+        } else if (job && job.status === "cancelled") {
+          showToast("Route simulation stopped", "info");
+        } else {
+          showToast("Route simulation completed", "success");
+        }
+      }
+
+      async function finishGpxJob(jobId) {
+        const job = await finalJobStatus(jobId);
+        setGpxRunning(false);
+        if (job && job.status === "error") {
+          document.getElementById("gpxProgressText").textContent = "Failed";
+          showToast("GPX replay failed: " + (job.error || "unknown error"), "error");
+        } else if (job && job.status === "cancelled") {
+          document.getElementById("gpxProgressText").textContent = "Stopped";
+          showToast("GPX replay stopped", "info");
+        } else {
+          document.getElementById("gpxProgressText").textContent = "Finished";
+          showToast("GPX replay finished", "success");
+        }
+      }
+
+      // ========== GPX ==========
+      function setGpxRunning(running) {
+        document.getElementById("gpxPlay").disabled = running || !state.gpx.file;
+        document.getElementById("gpxStop").disabled = !running;
+      }
+
+      function updateGpxProgress(job) {
+        const pct = Math.round((job.progress || 0) * 100);
+        document.getElementById("gpxProgressBar").style.width = `${pct}%`;
+        document.getElementById("gpxProgressText").textContent = `${job.done} / ${job.total}`;
+        if (job.lat != null && job.lng != null) {
+          state.currentMarker.setLatLng([job.lat, job.lng]);
+          updateCoords(job.lat, job.lng);
+        }
+      }
+
+      async function uploadGpx(file) {
+        const form = new FormData();
+        form.append("file", file);
+        try {
+          const resp = await fetch("/api/gpx/upload", { method: "POST", body: form });
+          const data = await resp.json();
+          if (!data.success) throw new Error(data.error || "Upload failed");
+
+          state.gpx.file = data.file;
+          state.gpx.points = data.points;
+          document.getElementById("gpxFileInfo").textContent = `${data.file} — ${data.points} points`;
+          document.getElementById("gpxProgressText").textContent = `0 / ${data.points}`;
+          document.getElementById("gpxProgressBar").style.width = "0%";
+          setGpxRunning(false);
+          drawGpxTrack(data.track || []);
+          showToast(`Loaded ${data.points} GPX points`, "success");
+        } catch (e) {
+          showToast("GPX upload failed: " + e.message, "error");
+        }
+      }
+
+      function drawGpxTrack(track) {
+        if (state.gpxLine) {
+          state.map.removeLayer(state.gpxLine);
+          state.gpxLine = null;
+        }
+        if (!track.length) return;
+        state.gpxLine = L.polyline(track, {
+          color: "#22c55e",
+          weight: 3,
+          opacity: 0.85,
+        }).addTo(state.map);
+        state.map.fitBounds(state.gpxLine.getBounds(), { padding: [40, 40] });
+      }
+
+      async function playGpx() {
+        if (!state.gpx.file) return;
+        const speed = parseFloat(document.getElementById("gpxSpeed").value);
+        try {
+          const resp = await fetch("/api/gpx/play", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ file: state.gpx.file, speed, udid: state.deviceUdid }),
+          });
+          const data = await resp.json();
+          if (!data.success) throw new Error(data.error || "Could not start replay");
+          state.gpx.jobId = data.job.id;
+          setGpxRunning(true);
+          showToast("GPX replay started", "success");
+        } catch (e) {
+          showToast("GPX replay failed: " + e.message, "error");
+        }
+      }
+
+      async function stopGpx() {
+        if (!state.gpx.jobId) return;
+        // Clear the id first, so the event stream does not also report
+        // this job's completion.
+        const jobId = state.gpx.jobId;
+        state.gpx.jobId = null;
+        try {
+          await fetch(`/api/job/${jobId}/cancel`, { method: "POST" });
+        } catch (e) {
+          /* already gone */
+        }
+        setGpxRunning(false);
+        document.getElementById("gpxProgressText").textContent = "Stopped";
+        showToast("GPX replay stopped", "info");
+      }
+
+      async function sendLocationToDevice(lat, lng) {
+        try {
+          const resp = await fetch("/api/set-location", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ lat, lng, udid: state.deviceUdid }),
+          });
+          if (!resp.ok) {
+            const errorText = await resp.text();
+            throw new Error(`Server error (${resp.status}): ${errorText || "Unknown error"}`);
+          }
+          const text = await resp.text();
+          if (!text.trim()) {
+            throw new Error("Empty response from server");
+          }
+          let data;
+          try {
+            data = JSON.parse(text);
+          } catch (e) {
+            throw new Error(`Invalid JSON response: ${text.substring(0, 200)}`);
+          }
+          if (!data.success) {
+            console.warn("Set location failed:", data.message);
+          }
+        } catch (e) {
+          console.warn("Set location error:", e);
+        }
+      }
+
+      async function resetDeviceLocation() {
+        try {
+          const resp = await fetch("/api/reset-location", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ udid: state.deviceUdid }),
+          });
+          if (!resp.ok) {
+            const errorText = await resp.text();
+            throw new Error(`Server error (${resp.status}): ${errorText || "Unknown error"}`);
+          }
+          const text = await resp.text();
+          if (!text.trim()) {
+            throw new Error("Empty response from server");
+          }
+          let data;
+          try {
+            data = JSON.parse(text);
+          } catch (e) {
+            throw new Error(`Invalid JSON response: ${text.substring(0, 200)}`);
+          }
+          if (data.success) {
+            showToast("Location reset to real GPS", "success");
+            updateCoords(state.currentCoords.lat, state.currentCoords.lng);
+          } else {
+            showToast(data.message || "Failed to reset location", "error");
+          }
+        } catch (e) {
+          showToast("Failed to reset location: " + e.message, "error");
+        }
+      }
+
+      function updateStatusUI(data) {
+        const checks = data.checks || {};
+        const device = data.device_info || {};
+
+        // USB
+        document.getElementById("statusUsb").className = "status-dot connected";
+        document.getElementById("statusUsbText").textContent = "Connected";
+
+        // Device info
+        document.getElementById("statusDevice").textContent = `${device.name || "Unknown"}`;
+        document.getElementById("statusDevice").title = `${device.name || "Unknown"} (${device.model || "?"})`;
+        document.getElementById("statusIos").textContent = device.ios_version || "Unknown";
+
+        // Pairing
+        document.getElementById("statusPairing").className = `status-dot ${checks.pairing?.passed ? "connected" : "disconnected"}`;
+        document.getElementById("statusPairingText").textContent = checks.pairing?.message || "Unknown";
+
+        // Developer Mode
+        document.getElementById("statusDevMode").className = `status-dot ${checks.developer_mode?.passed ? "connected" : "disconnected"}`;
+        document.getElementById("statusDevModeText").textContent = checks.developer_mode?.message || "Unknown";
+
+        // Transport (lockdown service on iOS < 17, RSD tunnel + DVT on iOS 17+)
+        document.getElementById("statusTunnel").className = `status-dot ${checks.tunnel?.passed ? "connected" : "disconnected"}`;
+        document.getElementById("statusTunnelText").textContent = checks.tunnel?.message || "Unknown";
+      }
+
+      // ========== EVENT LISTENERS ==========
+      document.getElementById("btnCheckReady").addEventListener("click", checkDeviceReadiness);
+      document.getElementById("refreshStatus").addEventListener("click", checkDeviceReadiness);
+      document.getElementById("btnSetLocation").addEventListener("click", () => {
+        const lat = parseFloat(document.getElementById("latInput").value);
+        const lng = parseFloat(document.getElementById("lngInput").value);
+        if (isNaN(lat) || isNaN(lng)) {
+          showToast("Please enter valid coordinates", "warning");
+          return;
+        }
+        sendLocationToDevice(lat, lng).then(() => {
+          showToast(`Location set to ${formatCoords(lat, lng)}`, "success");
         });
+      });
+      document.getElementById("btnResetLocation").addEventListener("click", resetDeviceLocation);
 
-        document.getElementById('toggleFavorites').addEventListener('click', () => toggleFavoritesPanel());
+      document.getElementById("copyLat").addEventListener("click", () => {
+        copyToClipboard(document.getElementById("latInput").value, "Latitude");
+      });
+      document.getElementById("copyLng").addEventListener("click", () => {
+        copyToClipboard(document.getElementById("lngInput").value, "Longitude");
+      });
 
-        document.getElementById('closeFavoritesPanel').addEventListener('click', () => toggleFavoritesPanel(false));
+      document.getElementById("latInput").addEventListener("change", (e) => {
+        const lat = parseFloat(e.target.value);
+        const lng = parseFloat(document.getElementById("lngInput").value);
+        if (!isNaN(lat) && !isNaN(lng)) {
+          updateCoords(lat, lng);
+          state.currentMarker.setLatLng([lat, lng]);
+          state.map.setView([lat, lng], state.map.getZoom());
+        }
+      });
+      document.getElementById("lngInput").addEventListener("change", (e) => {
+        const lat = parseFloat(document.getElementById("latInput").value);
+        const lng = parseFloat(e.target.value);
+        if (!isNaN(lat) && !isNaN(lng)) {
+          updateCoords(lat, lng);
+          state.currentMarker.setLatLng([lat, lng]);
+          state.map.setView([lat, lng], state.map.getZoom());
+        }
+      });
 
-        // ========== ROUTE PANEL TOGGLE ==========
-        document.getElementById('closeRoutePanel').addEventListener('click', () => {
-            document.getElementById('routePanel').classList.add('hidden');
-            clearRoute();
+      // Small screens: keep the drawer clear of the status card in the top
+      // right corner. The card may grow or wrap, so its height is measured
+      // instead of hard-coded.
+      function syncDrawerLayout(open) {
+        const root = document.documentElement;
+        if (window.matchMedia("(min-width: 1024px)").matches) {
+          root.style.removeProperty("--drawer-top");
+          return;
+        }
+        const status = document.getElementById("statusBar");
+        const toggle = document.getElementById("mobileSearchBtn");
+        const toggleBottom = toggle ? toggle.getBoundingClientRect().bottom + 8 : 0;
+        const statusBottom = status && status.offsetParent !== null ? status.getBoundingClientRect().bottom + 8 : 0;
+        const top = Math.round(Math.max(toggleBottom, statusBottom));
+        if (open) {
+          root.style.setProperty("--drawer-top", top + "px");
+        } else {
+          root.style.removeProperty("--drawer-top");
+        }
+      }
+      window.addEventListener("resize", () => {
+        syncDrawerLayout(document.body.classList.contains("sidebar-open"));
+      });
+
+      // Mobile search toggle
+      document.getElementById("mobileSearchBtn").addEventListener("click", () => {
+        const sidebar = document.getElementById("sidebar");
+        sidebar.classList.toggle("hidden");
+        sidebar.classList.toggle("flex");
+        const open = !sidebar.classList.contains("hidden");
+        // The drawer starts below the toggle pill while it is pinned there.
+        document.body.classList.toggle("sidebar-open", open);
+        const btn = document.getElementById("mobileSearchBtn");
+        syncDrawerLayout(open);
+        btn.classList.toggle("is-open", open);
+        btn.setAttribute("aria-expanded", String(open));
+        btn.title = open ? "Hide panel" : "Show panel";
+        btn.querySelector("i")?.classList.toggle("rotate-180", !open);
+        btn.querySelector("span").textContent = open ? "Hide panel" : "Search & Controls";
+        // Guard the document-level handler so this same click does not
+        // immediately close the panel again.
+        mobileDismissed = true;
+        if (open) {
+          document.getElementById("searchInput").focus();
+        }
+      });
+
+      // Close the search dropdown on outside click, and (small screens) hide
+      // the whole sidebar so the map is visible again. Clicks on the map are
+      // ignored, since Leaflet stops them from bubbling to document anyway.
+      let mobileDismissed = false;
+      document.addEventListener("click", (e) => {
+        const searchPanel = document.getElementById("searchPanel");
+        const searchResults = document.getElementById("searchResults");
+        const mobileBtn = document.getElementById("mobileSearchBtn");
+        const sidebar = document.getElementById("sidebar");
+        const insideSearch = searchPanel && searchPanel.contains(e.target);
+
+        if (!insideSearch && !(mobileBtn && mobileBtn.contains(e.target))) {
+          searchResults.classList.add("hidden");
+        }
+
+        if (
+          !mobileDismissed &&
+          window.matchMedia("(max-width: 1023px)").matches &&
+          !sidebar.classList.contains("hidden") &&
+          !sidebar.contains(e.target) &&
+          !(mobileBtn && mobileBtn.contains(e.target))
+        ) {
+          sidebar.classList.add("hidden");
+          sidebar.classList.remove("flex");
+          document.body.classList.remove("sidebar-open");
+          syncDrawerLayout(false);
+          const btn = document.getElementById("mobileSearchBtn");
+          btn.classList.remove("is-open");
+          btn.setAttribute("aria-expanded", "false");
+          btn.title = "Show panel";
+          btn.querySelector("i")?.classList.add("rotate-180");
+          btn.querySelector("span").textContent = "Search & Controls";
+        }
+        mobileDismissed = false;
+      });
+
+      // ========== PANEL TABS & COLLAPSE ==========
+      function syncToggleStates() {
+        const routeOpen = !document.getElementById("routePanel").classList.contains("hidden");
+        const favOpen = !document.getElementById("favoritesPanel").classList.contains("hidden");
+        document.getElementById("toggleRoutePanel").classList.toggle("is-active", routeOpen);
+        document.getElementById("toggleRoutePanel").setAttribute("aria-expanded", String(routeOpen));
+        document.getElementById("toggleFavorites").classList.toggle("is-active", favOpen);
+        document.getElementById("toggleFavorites").setAttribute("aria-expanded", String(favOpen));
+      }
+
+      function activateTab(name) {
+        document.querySelectorAll("[data-tab-target]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tabTarget === name);
         });
-
-        document.getElementById('clearRouteStart').addEventListener('click', () => {
-            if (state.routeMarkers.start) {
-                state.map.removeLayer(state.routeMarkers.start);
-                state.routeMarkers.start = null;
-            }
-            updateRouteUI();
+        document.querySelectorAll("[data-tab-panel]").forEach((pane) => {
+          pane.classList.toggle("hidden", pane.dataset.tabPanel !== name);
         });
+        // Route mode only applies while the Single Location tab is on screen.
+        if (name !== "location") {
+          document.getElementById("routePanel").classList.add("hidden");
+        }
+        syncToggleStates();
+      }
 
-        document.getElementById('clearRouteEnd').addEventListener('click', () => {
-            if (state.routeMarkers.end) {
-                state.map.removeLayer(state.routeMarkers.end);
-                state.routeMarkers.end = null;
-            }
-            updateRouteUI();
+      document.querySelectorAll("[data-tab-target]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activateTab(btn.dataset.tabTarget);
+          if (document.getElementById("controlPanel").classList.contains("is-collapsed")) {
+            setPanelCollapsed(false);
+          }
         });
+      });
+      activateTab("location");
 
-        document.getElementById('routePlay').addEventListener('click', startRouteSimulation);
-        document.getElementById('routePause').addEventListener('click', pauseRouteSimulation);
-        document.getElementById('routeStop').addEventListener('click', () => stopRouteSimulation());
+      // The sidebar docks as a compact header when collapsed, freeing the map.
+      function setPanelCollapsed(collapsed) {
+        const panel = document.getElementById("controlPanel");
+        const toggle = document.getElementById("panelToggle");
+        document.getElementById("panelBody").classList.toggle("hidden", collapsed);
+        panel.classList.toggle("is-collapsed", collapsed);
+        toggle.classList.toggle("collapsed", collapsed);
+        toggle.title = collapsed ? "Expand panel" : "Collapse panel";
+        toggle.setAttribute("aria-expanded", String(!collapsed));
+      }
 
-        // ========== GPX ==========
-        document.getElementById('gpxUpload').addEventListener('click', () => {
-            document.getElementById('gpxFile').click();
-        });
-        document.getElementById('gpxFile').addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (file) uploadGpx(file);
-        });
-        document.getElementById('gpxPlay').addEventListener('click', playGpx);
-        document.getElementById('gpxStop').addEventListener('click', stopGpx);
+      document.getElementById("panelToggle").addEventListener("click", () => {
+        setPanelCollapsed(!document.getElementById("controlPanel").classList.contains("is-collapsed"));
+      });
 
-        // ========== DEVICE SELECTOR ==========
-        document.getElementById('deviceSelect').addEventListener('change', (e) => {
-            state.deviceUdid = e.target.value;
-            localStorage.setItem('mygeosim_device', state.deviceUdid);
-            checkDeviceReadiness();
-        });
-
-        // ========== DEVICE API ==========
-        async function checkDeviceReadiness(silent = false) {
-            if (!silent) showToast('Checking iPhone readiness...', 'info');
-            try {
-                const resp = await fetch('/api/check-device', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ udid: state.deviceUdid })
-                });
-                if (!resp.ok) {
-                    const errorText = await resp.text();
-                    throw new Error(`Server error (${resp.status}): ${errorText || 'Unknown error'}`);
-                }
-                const text = await resp.text();
-                if (!text.trim()) {
-                    throw new Error('Empty response from server');
-                }
-                let data;
-                try {
-                    data = JSON.parse(text);
-                } catch (e) {
-                    throw new Error(`Invalid JSON response: ${text.substring(0, 200)}`);
-                }
-                updateStatusUI(data);
-                if (!silent) {
-                    if (data.success) {
-                        showToast('iPhone is ready for GPS simulation!', 'success');
-                    } else {
-                        showToast(data.error || 'iPhone not ready. Check status panel.', 'warning');
-                    }
-                }
-            } catch (e) {
-                if (!silent) showToast('Failed to check device: ' + e.message, 'error');
-                else console.warn('Device check failed:', e);
-            }
+      document.getElementById("toggleRoutePanel").addEventListener("click", () => {
+        const routePanel = document.getElementById("routePanel");
+        if (routePanel.classList.contains("hidden")) {
+          activateTab("location");
+          document.getElementById("favoritesPanel").classList.add("hidden");
+          routePanel.classList.remove("hidden");
+        } else {
+          routePanel.classList.add("hidden");
+          clearRoute();
         }
+        syncToggleStates();
+      });
 
-        // ========== DEVICE DISCOVERY ==========
-        function renderDeviceSelect(devices) {
-            const key = (devices || []).map(d => d.udid).join(',');
-            if (key === state.deviceKey) return;
-            state.deviceKey = key;
+      // ========== INIT ==========
+      document.addEventListener("DOMContentLoaded", () => {
+        initMap();
+        lucide.createIcons();
+        refreshDevices();
+        connectEvents();
 
-            const select = document.getElementById('deviceSelect');
-            const previous = state.deviceUdid;
-            select.innerHTML = '';
-
-            if (!devices.length) {
-                select.innerHTML = '<option value="">No device</option>';
-                document.getElementById('statusUsb').className = 'status-dot disconnected';
-                document.getElementById('statusUsbText').textContent = 'No device';
-                state.deviceUdid = '';
-                localStorage.removeItem('mygeosim_device');
-                return;
-            }
-
-            document.getElementById('statusUsb').className = 'status-dot connected';
-            document.getElementById('statusUsbText').textContent = 'Connected';
-            for (const d of devices) {
-                const opt = document.createElement('option');
-                opt.value = d.udid;
-                opt.textContent = d.udid.slice(-8);
-                select.appendChild(opt);
-            }
-            if (devices.some(d => d.udid === previous)) {
-                select.value = previous;
-            } else {
-                select.value = devices[0].udid;
-            }
-            state.deviceUdid = select.value;
-            localStorage.setItem('mygeosim_device', state.deviceUdid);
-            checkDeviceReadiness(true);
+        const notice = document.getElementById("cloudNotice");
+        const noticeClose = document.getElementById("cloudNoticeClose");
+        if (notice && noticeClose) {
+          noticeClose.addEventListener("click", () => notice.remove());
         }
-
-        async function refreshDevices() {
-            try {
-                const resp = await fetch('/api/devices');
-                const data = await resp.json();
-                if (!data.success) throw new Error(data.error || 'device list failed');
-                renderDeviceSelect(data.devices || []);
-            } catch (e) {
-                document.getElementById('statusUsb').className = 'status-dot disconnected';
-                document.getElementById('statusUsbText').textContent = 'Unavailable';
-            }
-        }
-
-        // ========== LIVE EVENTS ==========
-        function connectEvents() {
-            if (state.events) state.events.close();
-            const source = new EventSource('/api/events');
-            state.events = source;
-
-            source.onmessage = (event) => {
-                let payload;
-                try { payload = JSON.parse(event.data); } catch (e) { return; }
-                handleEventPayload(payload);
-            };
-            source.onerror = () => {
-                document.getElementById('statusUsb').className = 'status-dot warning';
-                document.getElementById('statusUsbText').textContent = 'Reconnecting...';
-            };
-        }
-
-        function handleEventPayload(payload) {
-            if (payload.devices) renderDeviceSelect(payload.devices);
-
-            const jobs = payload.jobs || [];
-            for (const job of jobs) {
-                if (job.kind === 'route' && job.id === state.routeJobId) {
-                    updateRouteProgress(job);
-                } else if (job.kind === 'gpx' && job.id === state.gpx.jobId) {
-                    updateGpxProgress(job);
-                }
-            }
-
-            // A job that vanished from the active list has finished -- but it may
-            // have failed, so read its final status before reporting success.
-            if (state.routeJobId && !jobs.some(j => j.id === state.routeJobId)) {
-                const jobId = state.routeJobId;
-                state.routeJobId = null;
-                finishRouteJob(jobId);
-            }
-            if (state.gpx.jobId && !jobs.some(j => j.id === state.gpx.jobId)) {
-                const jobId = state.gpx.jobId;
-                state.gpx.jobId = null;
-                finishGpxJob(jobId);
-            }
-        }
-
-        async function finalJobStatus(jobId) {
-            try {
-                const resp = await fetch(`/api/job/${jobId}`);
-                const data = await resp.json();
-                return data.job || null;
-            } catch (e) {
-                return null;
-            }
-        }
-
-        async function finishRouteJob(jobId) {
-            const job = await finalJobStatus(jobId);
-            state.routeAnimation.running = false;
-            state.routeAnimation.paused = false;
-            updateRouteControls(false);
-            if (job && job.status === 'error') {
-                showToast('Route failed: ' + (job.error || 'unknown error'), 'error');
-            } else if (job && job.status === 'cancelled') {
-                showToast('Route simulation stopped', 'info');
-            } else {
-                showToast('Route simulation completed', 'success');
-            }
-        }
-
-        async function finishGpxJob(jobId) {
-            const job = await finalJobStatus(jobId);
-            setGpxRunning(false);
-            if (job && job.status === 'error') {
-                document.getElementById('gpxProgressText').textContent = 'Failed';
-                showToast('GPX replay failed: ' + (job.error || 'unknown error'), 'error');
-            } else if (job && job.status === 'cancelled') {
-                document.getElementById('gpxProgressText').textContent = 'Stopped';
-                showToast('GPX replay stopped', 'info');
-            } else {
-                document.getElementById('gpxProgressText').textContent = 'Finished';
-                showToast('GPX replay finished', 'success');
-            }
-        }
-
-        // ========== GPX ==========
-        function setGpxRunning(running) {
-            document.getElementById('gpxPlay').disabled = running || !state.gpx.file;
-            document.getElementById('gpxStop').disabled = !running;
-        }
-
-        function updateGpxProgress(job) {
-            const pct = Math.round((job.progress || 0) * 100);
-            document.getElementById('gpxProgressBar').style.width = `${pct}%`;
-            document.getElementById('gpxProgressText').textContent = `${job.done} / ${job.total}`;
-            if (job.lat != null && job.lng != null) {
-                state.currentMarker.setLatLng([job.lat, job.lng]);
-                updateCoords(job.lat, job.lng);
-            }
-        }
-
-        async function uploadGpx(file) {
-            const form = new FormData();
-            form.append('file', file);
-            try {
-                const resp = await fetch('/api/gpx/upload', { method: 'POST', body: form });
-                const data = await resp.json();
-                if (!data.success) throw new Error(data.error || 'Upload failed');
-
-                state.gpx.file = data.file;
-                state.gpx.points = data.points;
-                document.getElementById('gpxFileInfo').textContent = `${data.file} — ${data.points} points`;
-                document.getElementById('gpxProgressText').textContent = `0 / ${data.points}`;
-                document.getElementById('gpxProgressBar').style.width = '0%';
-                setGpxRunning(false);
-                drawGpxTrack(data.track || []);
-                showToast(`Loaded ${data.points} GPX points`, 'success');
-            } catch (e) {
-                showToast('GPX upload failed: ' + e.message, 'error');
-            }
-        }
-
-        function drawGpxTrack(track) {
-            if (state.gpxLine) {
-                state.map.removeLayer(state.gpxLine);
-                state.gpxLine = null;
-            }
-            if (!track.length) return;
-            state.gpxLine = L.polyline(track, {
-                color: '#22c55e',
-                weight: 3,
-                opacity: 0.85
-            }).addTo(state.map);
-            state.map.fitBounds(state.gpxLine.getBounds(), { padding: [40, 40] });
-        }
-
-        async function playGpx() {
-            if (!state.gpx.file) return;
-            const speed = parseFloat(document.getElementById('gpxSpeed').value);
-            try {
-                const resp = await fetch('/api/gpx/play', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ file: state.gpx.file, speed, udid: state.deviceUdid })
-                });
-                const data = await resp.json();
-                if (!data.success) throw new Error(data.error || 'Could not start replay');
-                state.gpx.jobId = data.job.id;
-                setGpxRunning(true);
-                showToast('GPX replay started', 'success');
-            } catch (e) {
-                showToast('GPX replay failed: ' + e.message, 'error');
-            }
-        }
-
-        async function stopGpx() {
-            if (!state.gpx.jobId) return;
-            // Clear the id first, so the event stream does not also report
-            // this job's completion.
-            const jobId = state.gpx.jobId;
-            state.gpx.jobId = null;
-            try {
-                await fetch(`/api/job/${jobId}/cancel`, { method: 'POST' });
-            } catch (e) { /* already gone */ }
-            setGpxRunning(false);
-            document.getElementById('gpxProgressText').textContent = 'Stopped';
-            showToast('GPX replay stopped', 'info');
-        }
-
-        async function sendLocationToDevice(lat, lng) {
-            try {
-                const resp = await fetch('/api/set-location', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ lat, lng, udid: state.deviceUdid })
-                });
-                if (!resp.ok) {
-                    const errorText = await resp.text();
-                    throw new Error(`Server error (${resp.status}): ${errorText || 'Unknown error'}`);
-                }
-                const text = await resp.text();
-                if (!text.trim()) {
-                    throw new Error('Empty response from server');
-                }
-                let data;
-                try {
-                    data = JSON.parse(text);
-                } catch (e) {
-                    throw new Error(`Invalid JSON response: ${text.substring(0, 200)}`);
-                }
-                if (!data.success) {
-                    console.warn('Set location failed:', data.message);
-                }
-            } catch (e) {
-                console.warn('Set location error:', e);
-            }
-        }
-
-        async function resetDeviceLocation() {
-            try {
-                const resp = await fetch('/api/reset-location', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ udid: state.deviceUdid })
-                });
-                if (!resp.ok) {
-                    const errorText = await resp.text();
-                    throw new Error(`Server error (${resp.status}): ${errorText || 'Unknown error'}`);
-                }
-                const text = await resp.text();
-                if (!text.trim()) {
-                    throw new Error('Empty response from server');
-                }
-                let data;
-                try {
-                    data = JSON.parse(text);
-                } catch (e) {
-                    throw new Error(`Invalid JSON response: ${text.substring(0, 200)}`);
-                }
-                if (data.success) {
-                    showToast('Location reset to real GPS', 'success');
-                    updateCoords(state.currentCoords.lat, state.currentCoords.lng);
-                } else {
-                    showToast(data.message || 'Failed to reset location', 'error');
-                }
-            } catch (e) {
-                showToast('Failed to reset location: ' + e.message, 'error');
-            }
-        }
-
-        function updateStatusUI(data) {
-            const checks = data.checks || {};
-            const device = data.device_info || {};
-
-            // USB
-            document.getElementById('statusUsb').className = 'status-dot connected';
-            document.getElementById('statusUsbText').textContent = 'Connected';
-
-            // Device info
-            document.getElementById('statusDevice').textContent = `${device.name || 'Unknown'} (${device.model || '?'})`;
-            document.getElementById('statusIos').textContent = device.ios_version || 'Unknown';
-
-            // Pairing
-            document.getElementById('statusPairing').className = `status-dot ${checks.pairing?.passed ? 'connected' : 'disconnected'}`;
-            document.getElementById('statusPairingText').textContent = checks.pairing?.message || 'Unknown';
-
-            // Developer Mode
-            document.getElementById('statusDevMode').className = `status-dot ${checks.developer_mode?.passed ? 'connected' : 'disconnected'}`;
-            document.getElementById('statusDevModeText').textContent = checks.developer_mode?.message || 'Unknown';
-
-            // Transport (lockdown service on iOS < 17, RSD tunnel + DVT on iOS 17+)
-            document.getElementById('statusTunnel').className = `status-dot ${checks.tunnel?.passed ? 'connected' : 'disconnected'}`;
-            document.getElementById('statusTunnelText').textContent = checks.tunnel?.message || 'Unknown';
-        }
-
-        // ========== EVENT LISTENERS ==========
-        document.getElementById('btnCheckReady').addEventListener('click', checkDeviceReadiness);
-        document.getElementById('refreshStatus').addEventListener('click', checkDeviceReadiness);
-        document.getElementById('btnSetLocation').addEventListener('click', () => {
-            const lat = parseFloat(document.getElementById('latInput').value);
-            const lng = parseFloat(document.getElementById('lngInput').value);
-            if (isNaN(lat) || isNaN(lng)) {
-                showToast('Please enter valid coordinates', 'warning');
-                return;
-            }
-            sendLocationToDevice(lat, lng).then(() => {
-                showToast(`Location set to ${formatCoords(lat, lng)}`, 'success');
-            });
-        });
-        document.getElementById('btnResetLocation').addEventListener('click', resetDeviceLocation);
-
-        document.getElementById('copyLat').addEventListener('click', () => {
-            copyToClipboard(document.getElementById('latInput').value, 'Latitude');
-        });
-        document.getElementById('copyLng').addEventListener('click', () => {
-            copyToClipboard(document.getElementById('lngInput').value, 'Longitude');
-        });
-
-        document.getElementById('latInput').addEventListener('change', (e) => {
-            const lat = parseFloat(e.target.value);
-            const lng = parseFloat(document.getElementById('lngInput').value);
-            if (!isNaN(lat) && !isNaN(lng)) {
-                updateCoords(lat, lng);
-                state.currentMarker.setLatLng([lat, lng]);
-                state.map.setView([lat, lng], state.map.getZoom());
-            }
-        });
-        document.getElementById('lngInput').addEventListener('change', (e) => {
-            const lat = parseFloat(document.getElementById('latInput').value);
-            const lng = parseFloat(e.target.value);
-            if (!isNaN(lat) && !isNaN(lng)) {
-                updateCoords(lat, lng);
-                state.currentMarker.setLatLng([lat, lng]);
-                state.map.setView([lat, lng], state.map.getZoom());
-            }
-        });
-
-        // Mobile search toggle
-        document.getElementById('mobileSearchBtn').addEventListener('click', () => {
-            const panel = document.getElementById('searchPanel');
-            panel.classList.toggle('hidden');
-            if (!panel.classList.contains('hidden')) {
-                document.getElementById('searchInput').focus();
-            }
-        });
-
-        // Close search results on outside click
-        document.addEventListener('click', (e) => {
-            const searchPanel = document.getElementById('searchPanel');
-            const searchInput = document.getElementById('searchInput');
-            const searchResults = document.getElementById('searchResults');
-            const mobileBtn = document.getElementById('mobileSearchBtn');
-
-            if (!searchPanel.contains(e.target) && !mobileBtn.contains(e.target)) {
-                searchResults.classList.add('hidden');
-            }
-        });
-
-        // ========== INIT ==========
-        document.addEventListener('DOMContentLoaded', () => {
-            initMap();
-            lucide.createIcons();
-            refreshDevices();
-            connectEvents();
-
-            const notice = document.getElementById('cloudNotice');
-            const noticeClose = document.getElementById('cloudNoticeClose');
-            if (notice && noticeClose) {
-                noticeClose.addEventListener('click', () => notice.remove());
-            }
-        });
+      });
     </script>
-</body>
+  </body>
 </html>

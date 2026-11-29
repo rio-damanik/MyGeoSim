@@ -29,3 +29,19 @@ Thumbs.db
 
 .vercel
 .env*
+
+# --- QA scripts & artifacts (sementara, tidak perlu di-deploy) ---
+node_modules/
+package-lock.json
+.qa/
+_qa*.mjs
+_qa*.png
+_ui*.mjs
+_ui*.png
+qa_*.mjs
+qa_*.png
+_probe*.*
+_run_check.mjs
+_check_out.txt
+_srv.log
+_srv.err
