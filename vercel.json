@@ -9,7 +9,7 @@
     "app.py": {
       "maxDuration": 60,
       "includeFiles": "templates/**,docs/**",
-      "excludeFiles": "{.venv/**,.code-review-graph/**,.claude/**,__pycache__/**,logs/**,uploads/**,test_device.py,test_bridge.py,bridge.py,requirements-bridge.txt,.claudeignore,README.md,.git/**}"
+      "excludeFiles": "{.venv/**,.code-review-graph/**,.claude/**,__pycache__/**,logs/**,uploads/**,test_device.py,test_bridge.py,bridge.py,requirements-bridge.txt,MyGeoSim.bat,Mulai-Bridge.bat,.claudeignore,README.md,.git/**}"
     }
   }
 }

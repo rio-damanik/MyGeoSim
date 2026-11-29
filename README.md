@@ -95,7 +95,14 @@ That is the whole setup -- there is no second terminal to run.
 Never used this kind of tool before? Read
 **[docs/panduan-awam.html](docs/panduan-awam.html)** -- it is a plain-language
 walkthrough: installing Python, starting the bridge, trusting the iPhone, and
-putting the phone back to its real GPS afterwards. Here is the shortest version
+putting the phone back to its real GPS afterwards.
+
+**On Windows there is a one-click way.** Download this repository (the *Code*
+button -> *Download ZIP*), unzip it, and double-click **`Mulai-Bridge.bat`**.
+It installs everything that is missing, starts the bridge, and opens the app in
+your browser. Leave the black window open while you use it.
+
+If you would rather type the commands yourself, here is the shortest version
 that works:
 
 1. **Install Python** from [python.org](https://www.python.org/downloads/) and
@@ -117,6 +124,15 @@ that works:
 
 Leave the terminal running the whole time. When you are done, press
 **Reset to Real GPS** in the app.
+
+### The launcher scripts
+
+| File | What it does |
+|---|---|
+| `Mulai-Bridge.bat` | One click: installs if needed, starts the bridge, opens the hosted app |
+| `MyGeoSim.bat` | Menu: install / run bridge / run local / open the guide |
+
+Both work on Windows only; on macOS and Linux use the commands above.
 
 ## Cloud app + local bridge
 

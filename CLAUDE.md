@@ -33,6 +33,8 @@ pengguna dan menjembatani browser → iPhone.
 d:\MyGeoSim\
 ├── app.py            # Flask app: routes, SSE, job orchestration  (entry point cloud)
 ├── bridge.py         # FastAPI + WebSocket: backend lokal companion (entry point bridge)
+├── MyGeoSim.bat      # Launcher Windows: menu install / bridge / lokal / panduan
+├── Mulai-Bridge.bat  # Shortcut Windows: sekali klik -> install + bridge + buka browser
 ├── device.py         # Device layer: pymobiledevice3 wrapper, Job/JobRegistry
 ├── templates/
 │   └── index.html    # Seluruh UI (Leaflet, panel, SSE/WS client) — file besar
