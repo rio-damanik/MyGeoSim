@@ -365,6 +365,26 @@
         body:not(.sidebar-open) #sidebar {
           display: none !important;
         }
+        /* The cloud notice is top-centre and high-z, so on a phone it would sit
+           on the toggle and the drawer's header. Move it below the pill and
+           let taps fall through to the drawer, closing it with its own X. */
+        body #cloudNotice {
+          top: calc(var(--mobile-toggle-top) + var(--mobile-toggle-h) + 8px) !important;
+          left: 16px !important;
+          right: 16px !important;
+          transform: none !important;
+          width: auto !important;
+          max-width: none !important;
+          padding: 0.5rem 0.65rem !important;
+          z-index: 40;
+        }
+        body.sidebar-open #cloudNotice {
+          z-index: 44;
+          pointer-events: none;
+        }
+        body.sidebar-open #cloudNotice > div > div > p:not(.font-semibold) {
+          display: none;
+        }
       }
       #mobileSearchBtn:hover {
         color: #f1f5f9;
